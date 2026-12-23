@@ -13,6 +13,7 @@ build-*/
 # Office lock files
 ~$*
 esp32-firmware/vfd_controller/secrets.h
+esp32-firmware/vfd_controller/version.h
 mechanical/.~tablet_mount.sc.lock
 esp32-firmware/vfd_controller/.config.h.swp
 

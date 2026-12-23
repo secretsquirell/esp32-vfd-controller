@@ -310,7 +310,8 @@ web page: <strong>Setup → Firmware update</strong>, choose the file, <strong>I
 firmware release (<code>fw-N</code>), or <code>esp32-firmware/build/vfd_controller.ino.bin</code> after <code>make</code>. (The full
 <code>vfd-controller.bin</code> works too, but it is 8 MB and slower to send; the controller writes only its app part.) The motor must be stopped. The new firmware goes into the second program slot and is only switched
 to if it arrives whole and checks out, so a failed or interrupted upload leaves the old firmware running. The token,
-WiFi, drive choice and settings are kept. The card shows the running firmware's build date, to confirm the update.
+WiFi, drive choice and settings are kept. The card shows the running firmware's version (<code>fw-N</code> and commit for GitHub builds, <code>local</code> and commit for
+your own) and build date, to confirm the update.
 The controller restarts afterwards, and the drive may show a communication fault (E-15) from the restart: press
 FAULT RESET. A firmware that crashes on start can't be rolled back over WiFi: flash it by USB.</p>
 <h3 id="command-line-build-and-upload-instead-of-steps-15">Command-line build and upload (instead of steps 1–5)</h3>

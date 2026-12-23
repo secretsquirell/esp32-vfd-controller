@@ -418,7 +418,7 @@ class Handler(BaseHTTPRequestHandler):
                                  "analog_outputs": [a["name"] for a in out.get("analog", [])],
                                  "init_actions": list(DEF.get("maintenance", {}).get("actions", {})),
                                  "max_frequency_param": DEF["frequency"]["max_frequency"].get("param", ""),
-                                 "heartbeat_timeout_s": HB["timeout_s"], "firmware_built": "fake controller"})
+                                 "heartbeat_timeout_s": HB["timeout_s"], "firmware_built": "fake controller", "firmware_version": "fake"})
         elif path == "/api/setup":
             self.reply(200, {"setup_required": not TOKEN, "hotspot_ssid": "VFD-Control",
                              "hotspot_password_is_default": AP_PASSWORD == DEFAULT_AP_PASSWORD, "drive": DEF["name"]})

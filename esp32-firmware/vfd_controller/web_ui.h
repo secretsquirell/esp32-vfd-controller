@@ -192,7 +192,7 @@ dialog::backdrop{background:#000a}dialog input,dialog select{width:100%}
 </div>
 <div class="card">
  <h2>Firmware update</h2>
- <div class="kv"><div>Running firmware</div><div id="fwNow">--</div></div>
+ <div class="kv"><div>Firmware version</div><div id="fwVer">--</div><div>Built</div><div id="fwNow">--</div></div>
  <label>Firmware file (.bin)</label><input id="fwFile" type="file" accept=".bin,application/octet-stream" style="width:100%">
  <div class="row"><button class="b go" id="fwUp">Install</button></div>
  <progress id="fwProg" max="100" value="0" style="width:100%;display:none"></progress>
@@ -243,7 +243,7 @@ async function api(method,path,body,raw){
   if(!r.ok){const e=new Error(j.error||("HTTP "+r.status));e.setup=!!j.setup_required;throw e}
   return j;
 }
-async function fwNow(){try{const m=await api("GET","/api/meta");$("fwNow").textContent=m.firmware_built?"built "+m.firmware_built:"(older firmware: no build date)"}catch(e){}}
+async function fwNow(){try{const m=await api("GET","/api/meta");$("fwVer").textContent=m.firmware_version||"(older firmware: no version)";$("fwNow").textContent=m.firmware_built?m.firmware_built+(/^fw-/.test(m.firmware_version||"")?" UTC":""):"--"}catch(e){}}
 $("fwUp").onclick=()=>{
   const f=$("fwFile").files[0];
   if(!f)return say("fwMsg","Choose the firmware file first",true);

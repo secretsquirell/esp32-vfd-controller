@@ -40,6 +40,8 @@ jobs:
 
       - name: Build (installs the ESP32 core and libraries the first time)
         working-directory: esp32-firmware
+        env:
+          FIRMWARE_VERSION: fw-${{ github.run_number }}
         run: |
           chmod +x build.sh
           if arduino-cli core list | grep -q '^esp32:esp32'; then ./build.sh; else ./build.sh --setup; fi

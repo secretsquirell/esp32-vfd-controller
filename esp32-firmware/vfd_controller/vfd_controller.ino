@@ -193,6 +193,14 @@ String staSsid = WIFI_SSID;
 String staPass = WIFI_PASSWORD;
 String apIp = AP_IP;         // hotspot address; the hotspot is the /24 network around it
 bool wifiFallback = false;   // client mode, but the network couldn't be joined at start-up
+// version.h is written by build.sh (fw-N from GitHub, or "local", with the git commit). Builds from the
+// Arduino IDE don't have it.
+#if __has_include("version.h")
+#include "version.h"
+#endif
+#ifndef FIRMWARE_VERSION
+#define FIRMWARE_VERSION "unknown (built in the Arduino IDE)"
+#endif
 const char* const FIRMWARE_BUILT = __DATE__ " " __TIME__;   // shown on the web page, to confirm an update
 uint32_t restartAt = 0;      // when set, restart at this millis() (after a WiFi change)
 volatile bool staUp = false; // joined the network (for the "lost connection" log line)
@@ -570,6 +578,7 @@ void handleMeta() {
   d["profile"] = driveDef.id;
   d["drive_name"] = driveDef.name;
   d["firmware_built"] = FIRMWARE_BUILT;
+  d["firmware_version"] = FIRMWARE_VERSION;
   JsonArray cmds = d["commands"].to<JsonArray>();
   for (const vfd::Named& c : driveDef.commands) cmds.add(c.name);
   JsonArray bits = d["do_bits"].to<JsonArray>();
@@ -1433,7 +1442,8 @@ void setup() {
   Serial.begin(115200);
   delay(300);
   Serial.print("\r\n\r\n");
-  logf("VFD controller starting (reset reason: %s, firmware built %s)", resetReasonText(), FIRMWARE_BUILT);
+  logf("VFD controller starting (firmware %s, built %s; reset reason: %s)", FIRMWARE_VERSION, FIRMWARE_BUILT,
+       resetReasonText());
   {
     esp_reset_reason_t rr = esp_reset_reason();
     if (rr == ESP_RST_PANIC || rr == ESP_RST_INT_WDT || rr == ESP_RST_TASK_WDT || rr == ESP_RST_WDT ||

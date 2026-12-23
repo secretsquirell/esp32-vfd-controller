@@ -83,6 +83,20 @@ fi
 if [[ "$NAME" == "vfd_controller" ]]; then
   # Build every drive file in drives/ into the firmware (drive_def.h); the drive is chosen at run time.
   python3 "$HERE/../tools/drive_tool.py" embed || { echo "Fix the drive file, then build again." >&2; exit 1; }
+
+  # Firmware version, shown on the web page and in the log: FIRMWARE_VERSION from the environment
+  # (GitHub sets fw-N) or "local", plus the git commit, and "+changes" if files were edited since.
+  ver="${FIRMWARE_VERSION:-local}"
+  if sha=$(git -C "$HERE" rev-parse --short=7 HEAD 2>/dev/null); then
+    ver="$ver ($sha"
+    [[ -n "$(git -C "$HERE/.." status --porcelain --untracked-files=no -- esp32-firmware drives 2>/dev/null)" ]] && ver="$ver+changes"
+    ver="$ver)"
+  fi
+  line="#define FIRMWARE_VERSION \"$ver\""
+  vh="$HERE/vfd_controller/version.h"
+  # Only rewrite it when it changes, so an unchanged sketch isn't recompiled.
+  [[ "$(cat "$vh" 2>/dev/null)" == "$line" ]] || echo "$line" > "$vh"
+  echo "==> Firmware version: $ver"
 fi
 
 echo "==> Compiling $SKETCH"
