@@ -197,7 +197,7 @@ dialog::backdrop{background:#000a}dialog input,dialog select{width:100%}
  <div class="row"><button class="b go" id="fwUp">Install</button></div>
  <progress id="fwProg" max="100" value="0" style="width:100%;display:none"></progress>
  <div class="msg" id="fwMsg"></div>
- <div class="note">Use <b>vfd-controller-update.bin</b> from a GitHub firmware release (fw-N), or <b>esp32-firmware/build/vfd_controller.ino.bin</b> after <code>make</code>. The motor must be stopped. The new firmware is checked before it is used, so a failed or interrupted upload leaves the current one running. The token, WiFi, drive choice and settings are kept. The controller restarts afterwards; the drive may then show a communication fault (E-15) from the restart: press FAULT RESET.</div>
+ <div class="note">Use <b>vfd-controller-update.bin</b> from the newest GitHub firmware release (v0.5, v0.6 ...), or <b>esp32-firmware/build/vfd_controller.ino.bin</b> after <code>make</code>. The motor must be stopped. The new firmware is checked before it is used, so a failed or interrupted upload leaves the current one running. The token, WiFi, drive choice and settings are kept. The controller restarts afterwards; the drive may then show a communication fault (E-15) from the restart: press FAULT RESET.</div>
 </div>
 <div class="card">
  <h2>Controller WiFi</h2>
@@ -243,7 +243,7 @@ async function api(method,path,body,raw){
   if(!r.ok){const e=new Error(j.error||("HTTP "+r.status));e.setup=!!j.setup_required;throw e}
   return j;
 }
-async function fwNow(){try{const m=await api("GET","/api/meta");$("fwVer").textContent=m.firmware_version||"(older firmware: no version)";$("fwNow").textContent=m.firmware_built?m.firmware_built+(/^fw-/.test(m.firmware_version||"")?" UTC":""):"--"}catch(e){}}
+async function fwNow(){try{const m=await api("GET","/api/meta");$("fwVer").textContent=m.firmware_version||"(older firmware: no version)";$("fwNow").textContent=m.firmware_built?m.firmware_built+(/^\d+\.\d+ \(/.test(m.firmware_version||"")?" UTC":""):"--"}catch(e){}}
 $("fwUp").onclick=()=>{
   const f=$("fwFile").files[0];
   if(!f)return say("fwMsg","Choose the firmware file first",true);

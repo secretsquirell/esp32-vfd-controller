@@ -85,8 +85,9 @@ if [[ "$NAME" == "vfd_controller" ]]; then
   python3 "$HERE/../tools/drive_tool.py" embed || { echo "Fix the drive file, then build again." >&2; exit 1; }
 
   # Firmware version, shown on the web page and in the log: FIRMWARE_VERSION from the environment
-  # (GitHub sets fw-N) or "local", plus the git commit, and "+changes" if files were edited since.
-  ver="${FIRMWARE_VERSION:-local}"
+  # (GitHub sets the release number, e.g. 0.5), or for your own builds the next release number with
+  # "-dev"; then the git commit, and "+changes" if files were edited since.
+  ver="${FIRMWARE_VERSION:-$(python3 "$HERE/../tools/release.py" version 2>/dev/null || echo 0.0)-dev}"
   if sha=$(git -C "$HERE" rev-parse --short=7 HEAD 2>/dev/null); then
     ver="$ver ($sha"
     [[ -n "$(git -C "$HERE/.." status --porcelain --untracked-files=no -- esp32-firmware drives 2>/dev/null)" ]] && ver="$ver+changes"

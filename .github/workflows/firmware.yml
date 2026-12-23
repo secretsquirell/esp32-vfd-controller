@@ -1,13 +1,17 @@
 name: Build ESP32 firmware
 
 # Builds the one firmware everyone flashes (every drive file built in, no secrets: the token and
-# hotspot password are chosen on first connection), publishes it as a release (fw-N), and, once
+# hotspot password are chosen on first connection), publishes it as a numbered release (v0.4, v0.5 ...;
+# tools/release.py works out the number and writes the release notes from the commits), and, once
 # the repository is public, the browser installer on GitHub Pages.
+# Each release raises the minor number. For a major release run `make major` (sets VERSION to the
+# next major, e.g. 1.0), commit and push.
 
 on:
   push:
     branches: [main]
-    paths: ["esp32-firmware/**", "drives/**", "tools/drive_tool.py", "installer/**", ".github/workflows/firmware.yml"]
+    paths: ["esp32-firmware/**", "drives/**", "tools/drive_tool.py", "tools/release.py", "installer/**", "VERSION",
+            ".github/workflows/firmware.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +28,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the tags and commits since the last release, for the version and notes
+
+      - name: Version and release notes
+        run: |
+          V=$(python3 tools/release.py version)
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          python3 tools/release.py notes "$V" > release-notes.md
+          echo "Version $V"; cat release-notes.md
 
       - name: Check the drive files
         run: python3 tools/drive_tool.py check
@@ -41,7 +54,7 @@ jobs:
       - name: Build (installs the ESP32 core and libraries the first time)
         working-directory: esp32-firmware
         env:
-          FIRMWARE_VERSION: fw-${{ github.run_number }}
+          FIRMWARE_VERSION: ${{ env.VERSION }}
         run: |
           chmod +x build.sh
           if arduino-cli core list | grep -q '^esp32:esp32'; then ./build.sh; else ./build.sh --setup; fi
@@ -78,15 +91,11 @@ jobs:
       - name: "Publish release (not marked latest, which stays the tablet app)"
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: fw-${{ github.run_number }}
         run: |
-          gh release create "$TAG" vfd-controller.bin vfd-controller-update.bin \
+          gh release create "v$VERSION" vfd-controller.bin vfd-controller-update.bin \
             --target "$GITHUB_SHA" --latest=false \
-            --title "Controller firmware (fw-${{ github.run_number }})" \
-            --notes "ESP32-S3 controller firmware from commit ${GITHUB_SHA::7}, with every drive file in drives/ built in. Flash vfd-controller.bin at address 0x0 (the browser installer does this), then join the VFD-Control hotspot (password vfd-setup) and open the app or http://192.168.50.1:8080/ to set the token and hotspot password. To update a controller over WiFi instead, upload vfd-controller-update.bin on its web page: Setup, Firmware update."
-          gh release list --limit 100 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("fw-"))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
-          while read -r tag; do gh release delete "$tag" --yes --cleanup-tag || true; done
+            --title "Controller firmware $VERSION" \
+            --notes-file release-notes.md
 
       - name: Installer site
         run: |
@@ -96,7 +105,7 @@ jobs:
           cat > _site/manifest.json <<EOF
           {
             "name": "VFD Controller",
-            "version": "fw-${{ github.run_number }}",
+            "version": "${{ env.VERSION }}",
             "new_install_prompt_erase": true,
             "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "vfd-controller.bin", "offset": 0}]}]
           }

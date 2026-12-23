@@ -1,12 +1,21 @@
 # Convenience: run the firmware targets from the top of the repo (make, make upload, make flash ...).
 # See esp32-firmware/Makefile for the list.
-.PHONY: all drives docs test fake
+.PHONY: all drives docs test fake version notes major
 all:
 	$(MAKE) -C esp32-firmware
 
 # "drives" and "docs" are also folder names here, so they are listed as phony.
 drives docs test fake:
 	$(MAKE) -C esp32-firmware $@
+
+# Version numbers (see tools/release.py): the next release's number, its notes so far, or set up
+# a major release (writes VERSION; commit and push it).
+version:
+	@python3 tools/release.py version
+notes:
+	@python3 tools/release.py notes
+major:
+	@python3 tools/release.py major
 
 %:
 	$(MAKE) -C esp32-firmware $@
