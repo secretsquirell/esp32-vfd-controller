@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 960" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <style>
+    .encl{fill:#fafafa;stroke:#333;stroke-width:2.5}
+    .box{fill:#f7f7f7;stroke:#333;stroke-width:1.5}
+    .dev{fill:#fff;stroke:#333;stroke-width:1.5}
+    .pe{fill:#d9efd9;stroke:#2e8b2e;stroke-width:1.5}
+    .rail{fill:#bbb;stroke:#777;stroke-width:1}
+    .title{font-weight:bold;font-size:14px}
+    .t{font-size:12px}
+    .s{font-size:11px;fill:#444}
+    .c{font-size:12px;text-anchor:middle}
+    .cs{font-size:11px;fill:#444;text-anchor:middle}
+    .w{fill:none;stroke-width:3}
+    .gl{fill:#ddd;stroke:#333;stroke-width:1.5}
+  </style>
+  <rect width="1200" height="960" fill="#fff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold">Physical layout – control box on the wall, drive beside it, pendant on the mill (not to scale)</text>
+  <text x="20" y="48" class="s">Only 120 V and low-voltage wiring enter the control box. The 240 V goes from the main panel through Q1 straight to the drive.</text>
+
+  <!-- ===== Control enclosure ===== -->
+  <rect class="encl" x="40" y="80" width="480" height="560" rx="6"/>
+  <text x="56" y="102" class="title">Control enclosure, 25 × 30 × 15 cm (inside view)</text>
+
+  <!-- rail 1 -->
+  <text x="56" y="128" class="s">Rail 1 – 120 V and terminals</text>
+  <rect class="rail" x="60" y="181" width="440" height="10"/>
+  <rect class="dev" x="72" y="140" width="50" height="90"/>
+  <text x="97" y="178" class="c">Q2</text><text x="97" y="194" class="cs">4 A</text>
+  <rect class="dev" x="134" y="150" width="26" height="70"/><text x="147" y="190" class="c">T1</text>
+  <rect class="dev" x="164" y="150" width="26" height="70"/><text x="177" y="190" class="c">T2</text>
+  <rect class="pe" x="196" y="150" width="26" height="70"/><rect class="pe" x="226" y="150" width="26" height="70"/>
+  <text x="224" y="240" class="cs">PE</text>
+  <text x="162" y="240" class="cs">120 V</text>
+  <g>
+    <rect class="dev" x="266" y="150" width="30" height="70"/><text x="281" y="190" class="c">1</text>
+    <rect class="dev" x="298" y="150" width="30" height="70"/><text x="313" y="190" class="c">2</text>
+    <rect class="dev" x="330" y="150" width="30" height="70"/><text x="345" y="190" class="c">3</text>
+    <rect class="dev" x="362" y="150" width="30" height="70"/><text x="377" y="190" class="c">4</text>
+    <rect class="dev" x="394" y="150" width="30" height="70"/><text x="409" y="190" class="c">5</text>
+    <rect class="dev" x="426" y="150" width="30" height="70"/><text x="441" y="190" class="c">6</text>
+    <rect class="dev" x="458" y="150" width="30" height="70"/><text x="473" y="190" class="c">7</text>
+  </g>
+  <text x="377" y="240" class="cs">blocks 1–7: stop / reset / lamp (24 V)</text>
+
+  <!-- rail 2 -->
+  <text x="56" y="282" class="s">Rail 2 – control</text>
+  <rect class="rail" x="60" y="341" width="440" height="10"/>
+  <rect class="dev" x="72" y="295" width="70" height="100"/>
+  <text x="107" y="332" class="c">PS1</text><text x="107" y="348" class="cs">5 V</text><text x="107" y="362" class="cs">supply</text>
+  <rect class="dev" x="152" y="295" width="40" height="100"/>
+  <text x="172" y="332" class="c">K2</text><text x="172" y="348" class="cs">relay</text>
+  <rect class="dev" x="202" y="295" width="95" height="100"/>
+  <text x="249" y="332" class="c">U2</text><text x="249" y="348" class="cs">RS-485</text><text x="249" y="362" class="cs">converter</text>
+  <rect class="dev" x="307" y="295" width="185" height="100"/>
+  <text x="399" y="326" class="c">X1 carrier + U1 ESP32</text><text x="399" y="344" class="cs">screw terminals for every pin</text>
+  <text x="399" y="360" class="cs">USB port reachable for flashing</text>
+
+  <rect class="dev" x="320" y="430" width="120" height="50"/>
+  <text x="380" y="452" class="c">DS1 OLED</text><text x="380" y="468" class="cs">Dupont leads to X1</text>
+
+  <rect class="dev" x="72" y="430" width="70" height="100"/>
+  <text x="107" y="462" class="c">PS2</text><text x="107" y="478" class="cs">12 V</text><text x="107" y="492" class="cs">tablet</text><text x="107" y="506" class="cs">supply</text>
+  <rect x="152" y="430" width="158" height="110" fill="none" stroke="#999" stroke-dasharray="5 4"/>
+  <text x="162" y="452" class="t">Wire duct</text>
+  <text x="162" y="472" class="s">120 V on one side, 5 V /</text>
+  <text x="162" y="487" class="s">12 V / RS-485 / 24 V on</text>
+  <text x="162" y="502" class="s">the other. Nothing on</text>
+  <text x="162" y="517" class="s">the door.</text>
+
+  <!-- glands -->
+  <circle class="gl" cx="150" cy="640" r="12"/><text x="150" y="620" class="c">G1</text>
+  <circle class="gl" cx="300" cy="640" r="12"/><text x="300" y="620" class="c">G4</text>
+  <rect x="211" y="631" width="28" height="18" rx="4" fill="#cfe8f7" stroke="#1f7fbf" stroke-width="1.5"/><text x="225" y="620" class="c">X2</text>
+  <path class="w" stroke="#1f9fbf" d="M225 649 V690"/>
+  <text x="225" y="708" class="cs">USB-C to tablet</text>
+  <circle class="gl" cx="450" cy="640" r="12"/><text x="450" y="620" class="c">G5</text>
+  <circle class="gl" cx="520" cy="412" r="12"/><text x="490" y="406" class="c">G2</text>
+  <circle class="gl" cx="520" cy="446" r="12"/><text x="490" y="460" class="c">G3</text>
+
+  <path class="w" stroke="#000" d="M150 652 V690"/>
+  <text x="150" y="708" class="cs">120 V in</text>
+
+  <!-- ===== Q1 and drive ===== -->
+  <rect class="box" x="980" y="90" width="190" height="110"/>
+  <text x="992" y="112" class="title">Q1 disconnect</text>
+  <text x="992" y="130" class="s">240 V, 30 A fused pull-out,</text>
+  <text x="992" y="144" class="s">2 × 20 A fast fuses (F1)</text>
+  <text x="992" y="164" class="s">fed from a 2-pole 20 A</text>
+  <text x="992" y="178" class="s">breaker in the main panel</text>
+  <path class="w" stroke="#000" d="M1140 60 V90"/>
+  <text x="1040" y="72" class="s">240 V in</text>
+
+  <rect class="box" x="700" y="90" width="240" height="430" rx="6"/>
+  <text x="712" y="114" class="title">GK3000-2S0022G drive</text>
+  <text x="712" y="132" class="s">on the wall beside the control box</text>
+  <rect class="dev" x="760" y="160" width="120" height="90"/>
+  <text x="820" y="200" class="c">keypad</text><text x="820" y="216" class="cs">and display</text>
+  <text x="712" y="290" class="s">Heatsink fan: keep clear space above and</text>
+  <text x="712" y="305" class="s">below for airflow (see the drive manual).</text>
+  <rect class="dev" x="712" y="400" width="216" height="44"/>
+  <text x="820" y="418" class="cs">control: +24V COM X3 X4 TA TB</text>
+  <text x="820" y="434" class="cs">485+ 485− GND</text>
+  <rect class="dev" x="712" y="460" width="216" height="44"/>
+  <text x="820" y="478" class="cs">power: R (S) T E  U V W (P+ PB if fitted)</text>
+  <text x="820" y="494" class="cs">(under the terminal cover)</text>
+
+  <path class="w" stroke="#000" d="M1075 200 V482 H928"/>
+  <text x="1085" y="330" class="s">240 V + ground</text>
+
+  <!-- box → drive -->
+  <path class="w" stroke="#bf1f8f" d="M532 412 H712"/>
+  <path class="w" stroke="#1f5fbf" d="M532 446 H620 V432 H712"/>
+  <text x="560" y="404" class="s">control cable</text>
+  <text x="560" y="466" class="s">Cat5e</text>
+
+  <!-- motor and resistor -->
+  <rect class="box" x="980" y="540" width="190" height="80"/>
+  <text x="992" y="562" class="title">Bridgeport motor</text>
+  <text x="992" y="582" class="s">VFD cable, shield grounded</text>
+  <text x="992" y="597" class="s">at the drive end</text>
+  <path class="w" stroke="#555" d="M860 504 V580 H980"/>
+  <rect class="box" x="980" y="650" width="190" height="90"/>
+  <text x="992" y="672" class="title">BR1 braking resistor</text>
+  <text x="992" y="692" class="s">on a metal plate with a guard;</text>
+  <text x="992" y="707" class="s">TS1 bolted to its body.</text>
+  <text x="992" y="722" class="s">Gets very hot.</text>
+  <path class="w" stroke="#8B4513" d="M760 504 V695 H980"/>
+  <path class="w" stroke="#e67e00" stroke-dasharray="7 4" d="M1075 740 V770 H450 V652"/>
+  <text x="560" y="764" class="s">TS1 pair (high-temp wire near the resistor)</text>
+
+  <!-- pendant -->
+  <path class="w" stroke="#7a2fbf" d="M300 652 V800"/>
+  <text x="310" y="740" class="s">pendant cable</text>
+  <text x="310" y="754" class="s">(18 AWG, 8-core)</text>
+  <rect class="box" x="40" y="800" width="400" height="130"/>
+  <text x="52" y="822" class="title">Pendant box on the mill (yours)</text>
+  <circle cx="100" cy="872" r="22" fill="#e03b3b" stroke="#333"/><text x="100" y="912" class="cs">S0 E-stop</text>
+  <circle cx="220" cy="872" r="14" fill="#3aa03a" stroke="#333"/><text x="220" y="912" class="cs">S1 reset</text>
+  <circle cx="330" cy="872" r="12" fill="#f2b8b8" stroke="#333"/><text x="330" y="912" class="cs">H1 24 V lamp</text>
+
+  <!-- legend -->
+  <rect class="box" x="560" y="800" width="610" height="148"/>
+  <text x="572" y="822" class="title">Cable glands on the control box</text>
+  <text x="572" y="842" class="t">G1  120 V feed in → Q2, T2, PE</text>
+  <path class="w" stroke="#bf1f8f" d="M572 856 H596"/><text x="604" y="860" class="t">G2  control cable → drive +24V / COM / X3 / X4 / TB (side wall)</text>
+  <path class="w" stroke="#1f5fbf" d="M572 874 H596"/><text x="604" y="878" class="t">G3  Cat5e from U2 → drive 485+ / 485− / GND (side wall)</text>
+  <path class="w" stroke="#7a2fbf" d="M572 892 H596"/><text x="604" y="896" class="t">G4  pendant cable → blocks 1–5</text>
+  <path class="w" stroke="#e67e00" stroke-dasharray="7 4" d="M572 910 H596"/><text x="604" y="914" class="t">G5  TS1 pair from BR1 → blocks 5 and 7</text>
+  <path class="w" stroke="#1f9fbf" d="M572 928 H596"/><text x="604" y="932" class="t">X2  USB-C charging socket (bottom wall, from PS2) → cable to the tablet</text>
+</svg>

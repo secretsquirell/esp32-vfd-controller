@@ -1,0 +1,16 @@
+{
+  "profile": "standard",
+  "serial_port": "/dev/ttyUSB0",
+  "baudrate": 9600,
+  "parity": "N",
+  "stopbits": 2,
+  "slave_address": 1,
+  "timeout_s": 0.3,
+  "http_host": "0.0.0.0",
+  "http_port": 8080,
+  "api_token": "replace-with-a-long-random-string",
+  "heartbeat_timeout_s": 2.0,
+  "poll_interval_s": 0.5,
+  "max_frequency_hz": null,
+  "allow_factory_reset": false
+}

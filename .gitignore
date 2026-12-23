@@ -1,0 +1,20 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+__pycache__/
+*.pyc
+esp32-firmware/test/t
+.DS_Store
+tools/.fake_controller_state.json
+build-*/
+
+# Office lock files
+~$*
+esp32-firmware/vfd_controller/secrets.h
+mechanical/.~tablet_mount.sc.lock
+esp32-firmware/vfd_controller/.config.h.swp
+
+# Manufacturer manuals: keep local copies here, but don't publish them (copyright); docs link to ATO
+drives/Drive Manuals/

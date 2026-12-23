@@ -1,0 +1,114 @@
+name: Build ESP32 firmware
+
+# Builds the one firmware everyone flashes (every drive file built in, no secrets: the token and
+# hotspot password are chosen on first connection), publishes it as a release (fw-N), and, once
+# the repository is public, the browser installer on GitHub Pages.
+
+on:
+  push:
+    branches: [main]
+    paths: ["esp32-firmware/**", "drives/**", "tools/drive_tool.py", "installer/**", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: firmware
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the drive files
+        run: python3 tools/drive_tool.py check
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      # The ESP32 core is a large download: keep it between runs.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino-esp32-${{ hashFiles('esp32-firmware/build.sh') }}
+
+      - name: Build (installs the ESP32 core and libraries the first time)
+        working-directory: esp32-firmware
+        run: |
+          chmod +x build.sh
+          if arduino-cli core list | grep -q '^esp32:esp32'; then ./build.sh; else ./build.sh --setup; fi
+
+      - name: PC tests of the Modbus core (every drive file)
+        working-directory: esp32-firmware
+        run: g++ -std=c++17 -Ivfd_controller -I"$HOME/Arduino/libraries/ArduinoJson/src" test/test_core.cpp -o /tmp/t && /tmp/t ../drives
+
+      # One image for the whole flash (bootloader, partition table, app), written at 0x0: the
+      # browser installer and `esptool write_flash 0x0` take it as it is.
+      - name: Make the single firmware image
+        run: |
+          B=esp32-firmware/build
+          if [ -f $B/vfd_controller.ino.merged.bin ]; then
+            cp $B/vfd_controller.ino.merged.bin vfd-controller.bin
+          else
+            BOOT_APP0=$(find ~/.arduino15/packages/esp32/hardware/esp32 -name boot_app0.bin | head -1)
+            pip install --quiet esptool
+            python -m esptool --chip esp32s3 merge_bin -o vfd-controller.bin --flash_mode dio --flash_freq 80m --flash_size 8MB \
+              0x0 $B/vfd_controller.ino.bootloader.bin 0x8000 $B/vfd_controller.ino.partitions.bin \
+              0xe000 "$BOOT_APP0" 0x10000 $B/vfd_controller.ino.bin
+          fi
+          ls -l vfd-controller.bin $B/vfd_controller.ino.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vfd-controller-firmware
+          path: vfd-controller.bin
+
+      - name: "Publish release (not marked latest, which stays the tablet app)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: fw-${{ github.run_number }}
+        run: |
+          gh release create "$TAG" vfd-controller.bin \
+            --target "$GITHUB_SHA" --latest=false \
+            --title "Controller firmware (fw-${{ github.run_number }})" \
+            --notes "ESP32-S3 controller firmware from commit ${GITHUB_SHA::7}, with every drive file in drives/ built in. Flash vfd-controller.bin at address 0x0 (the browser installer does this), then join the VFD-Control hotspot (password vfd-setup) and open the app or http://192.168.50.1:8080/ to set the token and hotspot password. To update a controller over WiFi, upload the same file on the web page: Setup, Firmware update."
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("fw-"))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
+          while read -r tag; do gh release delete "$tag" --yes --cleanup-tag || true; done
+
+      - name: Installer site
+        run: |
+          mkdir -p _site
+          cp installer/index.html _site/
+          cp vfd-controller.bin _site/
+          cat > _site/manifest.json <<EOF
+          {
+            "name": "VFD Controller",
+            "version": "fw-${{ github.run_number }}",
+            "new_install_prompt_erase": true,
+            "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "vfd-controller.bin", "offset": 0}]}]
+          }
+          EOF
+
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ !github.event.repository.private }}
+        with:
+          path: _site
+
+  # GitHub Pages needs a public repository (on a free plan) and Settings > Pages > Source: GitHub Actions.
+  pages:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFD Controller – install the firmware</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  :root { color-scheme: light dark; --fg: #1d232a; --dim: #5b6570; --bg: #f6f7f9; --card: #fff; --line: #dde2e7; --accent: #2f6fd6; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #e6e9ec; --dim: #9aa4ad; --bg: #16191c; --card: #1f2327; --line: #2e343a; --accent: #6e9cf0; } }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--dim); margin: 0 0 28px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin: 16px 0; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  ol { padding-left: 22px; margin: 8px 0 0; } li { margin: 6px 0; }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: color-mix(in srgb, var(--line) 50%, transparent); padding: 1px 5px; border-radius: 4px; }
+  .note { color: var(--dim); font-size: 14px; }
+  esp-web-install-button button[slot="activate"] { font: 600 16px system-ui, sans-serif; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 12px 22px; cursor: pointer; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>VFD Controller</h1>
+  <p class="sub">ESP32-S3 Modbus controller for variable frequency drives, with a tablet app and a browser control page.</p>
+
+  <div class="card">
+    <h2>1. Install the firmware</h2>
+    <p>Connect the ESP32-S3 board to this computer with a USB cable (the port marked COM/UART on DevKitC-style boards), then:</p>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Install</button>
+      <span slot="unsupported">This browser can't reach USB ports. Use Chrome or Edge on a computer.</span>
+      <span slot="not-allowed">The installer needs a secure (https) page.</span>
+    </esp-web-install-button>
+    <p class="note">Pick the board's serial port when the browser asks. If it won't connect, hold the board's BOOT button, tap RST, release BOOT, and try again.
+    A new install erases the board; updating keeps your settings (token, WiFi, chosen drive) unless you tick erase.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. First connection</h2>
+    <ol>
+      <li>Join the WiFi network <code>VFD-Control</code>, password <code>vfd-setup</code>.</li>
+      <li>Open the tablet app, or <code>http://192.168.50.1:8080/</code> in a browser.</li>
+      <li>Choose an API token and a new hotspot password when asked. Write the token down: every device needs it.</li>
+      <li>Under <b>Drive file</b> (app) or <b>Setup → Drive</b> (web page), pick your drive, or upload a drive file for one that isn't built in.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>3. Wiring and drive settings</h2>
+    <p>The wiring guide, bill of materials and the drive's keypad settings are in the project repository.
+    For a drive that isn't built in, <code>docs/ADDING_A_DRIVE.md</code> explains the drive file and has a prompt for writing one from the drive's manual with Claude.</p>
+    <p class="note">The controller is not a safety device: a hard-wired emergency stop is required.</p>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <style>
+    .box{fill:#f7f7f7;stroke:#333;stroke-width:1.5}
+    .dev{fill:#fff;stroke:#333;stroke-width:1.5}
+    .encl{fill:none;stroke:#666;stroke-width:1.5;stroke-dasharray:8 5}
+    .title{font-weight:bold;font-size:14px}
+    .t{font-size:12px}
+    .s{font-size:11px;fill:#444}
+    .w{fill:none;stroke-width:2.5}
+    .sym{fill:none;stroke:#333;stroke-width:1.8}
+    .term{fill:#fff;stroke:#333;stroke-width:1.5}
+    .dot{fill:#333}
+  </style>
+  <rect width="1200" height="1010" fill="#fff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold">E-stop, reset and fault lamp – pendant box on the mill (GK3000-2S0022G)</text>
+  <text x="20" y="48" class="s">All 24 V, powered by the drive's own +24V terminal. Nothing here connects to 120 V, 240 V or the ESP32. Dots are joints; a hop is a crossing with no joint.</text>
+
+  <!-- ===== Drive ===== -->
+  <rect class="box" x="20" y="80" width="200" height="370"/>
+  <text x="32" y="102" class="title">Drive control</text>
+  <text x="32" y="118" class="title">terminals</text>
+  <text x="120" y="154" class="t">+24V</text><circle class="term" cx="210" cy="150" r="6"/>
+  <text x="120" y="179" class="t">TA</text><circle class="term" cx="210" cy="175" r="6"/>
+  <path class="sym" d="M204 150 H190 V175 H204"/>
+  <text x="120" y="204" class="t">X3</text><circle class="term" cx="210" cy="200" r="6"/>
+  <text x="120" y="254" class="t">COM</text><circle class="term" cx="210" cy="250" r="6"/>
+  <text x="120" y="304" class="t">TB</text><circle class="term" cx="210" cy="300" r="6"/>
+  <text x="120" y="404" class="t">X4</text><circle class="term" cx="210" cy="400" r="6"/>
+  <text x="32" y="330" class="s">TA jumpered to +24V</text>
+  <text x="32" y="344" class="s">at the drive</text>
+  <text x="32" y="425" class="s">X3 = 9 (fault reset)</text>
+  <text x="32" y="439" class="s">X4 = 11 (ext. fault, NO)</text>
+
+  <!-- ===== Control enclosure ===== -->
+  <rect class="encl" x="300" y="80" width="460" height="620"/>
+  <text x="312" y="102" class="title">Control enclosure</text>
+  <text x="312" y="118" class="s">terminal blocks 1–7 and relay K2</text>
+
+  <g>
+    <rect class="dev" x="380" y="138" width="60" height="24"/><text x="404" y="155" class="t">1</text>
+    <rect class="dev" x="380" y="188" width="60" height="24"/><text x="404" y="205" class="t">2</text>
+    <rect class="dev" x="380" y="238" width="60" height="24"/><text x="404" y="255" class="t">3</text>
+    <rect class="dev" x="380" y="288" width="60" height="24"/><text x="404" y="305" class="t">4</text>
+    <rect class="dev" x="380" y="338" width="60" height="24"/><text x="404" y="355" class="t">5</text>
+    <rect class="dev" x="380" y="388" width="60" height="24"/><text x="404" y="405" class="t">6</text>
+    <rect class="dev" x="380" y="438" width="60" height="24"/><text x="404" y="455" class="t">7</text>
+  </g>
+
+  <rect class="box" x="850" y="80" width="330" height="330"/>
+  <text x="862" y="102" class="title">Pendant box on the mill</text>
+  <text x="862" y="118" class="s">your existing 3-hole box</text>
+  <!-- drive cable (18/8, 5 conductors) -->
+  <path class="w" stroke="#d11" d="M216 150 H380"/>
+  <path class="w" stroke="#1f5fbf" d="M216 200 H380"/>
+  <path class="w" stroke="#000" d="M216 250 H380"/>
+  <path class="w" stroke="#e67e00" d="M216 300 H380"/>
+  <path class="w" stroke="#7a2fbf" d="M216 400 H380"/>
+  <text x="232" y="136" class="s">drive cable</text>
+
+  <!-- pendant cable -->
+  <path class="w" stroke="#d11" d="M440 150 H1120"/>
+  <path class="w" stroke="#1f5fbf" d="M440 200 H950"/>
+  <path class="w" stroke="#000" d="M440 250 H1030"/>
+  <path class="w" stroke="#e67e00" d="M440 300 H1030"/>
+  <path class="w" stroke="#2e8b2e" d="M440 350 H1120"/>
+  <text x="772" y="136" class="s">pendant cable</text>
+
+  <!-- K2 -->
+  <rect class="dev" x="470" y="500" width="200" height="140"/>
+  <text x="560" y="522" class="title">K2</text>
+  <text x="520" y="538" class="s">24 V relay, DIN socket</text>
+  <circle class="term" cx="500" cy="500" r="6"/><text x="484" y="490" class="t">A1</text>
+  <circle class="term" cx="500" cy="640" r="6"/><text x="484" y="662" class="t">A2</text>
+  <rect class="sym" x="488" y="550" width="24" height="44"/><text x="518" y="578" class="s">coil</text>
+  <path class="sym" d="M500 506 V550 M500 594 V634"/>
+  <circle class="term" cx="640" cy="500" r="6"/><text x="650" y="490" class="t">11</text>
+  <circle class="term" cx="640" cy="640" r="6"/><text x="650" y="662" class="t">12 (NC)</text>
+  <path class="sym" d="M640 506 V560 L622 600 M640 606 V634"/>
+  <text x="560" y="625" class="s">closes when</text><text x="560" y="638" class="s">coil drops</text>
+
+  <path class="w" stroke="#8B4513" d="M440 450 H500 V494"/>
+  <path class="w" stroke="#7a2fbf" d="M440 400 H640 V494"/>
+  <circle class="dot" cx="720" cy="250" r="4"/>
+  <path class="w" stroke="#000" d="M720 250 V293 a7 7 0 0 1 0 14 V343 a7 7 0 0 1 0 14 V680 H500 V646"/>
+  <circle class="dot" cx="640" cy="680" r="4"/>
+  <path class="w" stroke="#000" d="M640 680 V646"/>
+
+  <!-- TS1 on the resistor -->
+  <rect class="box" x="20" y="560" width="230" height="130"/>
+  <text x="32" y="582" class="title">TS1 on BR1</text>
+  <text x="32" y="598" class="s">thermal switch, 120 °C, NC</text>
+  <circle class="term" cx="240" cy="620" r="6"/><text x="140" y="624" class="t">A</text>
+  <circle class="term" cx="240" cy="660" r="6"/><text x="140" y="664" class="t">B</text>
+  <path class="sym" d="M228 620 H180 M180 660 H228 M180 620 V632 L170 648 M180 650 V660"/>
+  <path class="w" stroke="#2e8b2e" d="M380 350 H340 V393 a7 7 0 0 0 0 14 V620 H246"/>
+  <path class="w" stroke="#8B4513" d="M380 450 H355 V660 H246"/>
+  <text x="258" y="612" class="s">TS1 pair</text>
+
+  <!-- ===== Pendant ===== -->
+
+  <!-- S0 -->
+  <text x="1010" y="146" class="t">S0 E-stop</text>
+  <circle class="term" cx="1120" cy="150" r="5"/><text x="1130" y="154" class="s">11</text>
+  <path class="sym" d="M1120 155 V170 L1108 190 M1120 190 V200"/>
+  <circle class="term" cx="1120" cy="205" r="5"/><text x="1130" y="209" class="s">12</text>
+  <path class="sym" d="M1120 210 V225"/><text x="1130" y="222" class="s">jumper</text>
+  <circle class="term" cx="1120" cy="230" r="5"/><text x="1130" y="234" class="s">21</text>
+  <path class="sym" d="M1120 235 V250 L1108 270 M1120 270 V280"/>
+  <circle class="term" cx="1120" cy="285" r="5"/><text x="1130" y="289" class="s">22</text>
+  <path class="w" stroke="#2e8b2e" d="M1120 290 V350"/>
+  <text x="1010" y="166" class="s">2 × NC, opens</text><text x="1010" y="180" class="s">when pressed</text>
+
+  <!-- S1 -->
+  <circle class="term" cx="950" cy="200" r="5"/><text x="960" y="196" class="s">4</text>
+  <path class="sym" d="M950 205 V214 M950 236 V245"/>
+  <path class="sym" d="M950 214 L938 232"/>
+  <path class="sym" d="M926 224 H940"/>
+  <circle class="term" cx="950" cy="250" r="5"/><text x="960" y="266" class="s">3</text>
+  <text x="870" y="220" class="t">S1</text><text x="868" y="236" class="s">reset (NO)</text>
+
+  <!-- H1 -->
+  <circle class="dot" cx="950" cy="250" r="3.5"/>
+  <circle cx="1030" cy="275" r="13" fill="#fff" stroke="#333" stroke-width="1.8"/>
+  <path class="sym" d="M1021 266 L1039 284 M1039 266 L1021 284"/>
+  <path class="w" stroke="#000" d="M1030 250 V262"/>
+  <path class="w" stroke="#e67e00" d="M1030 288 V300"/>
+  <text x="970" y="326" class="t">H1</text><text x="992" y="326" class="s">24 V fault lamp</text>
+
+  <text x="862" y="390" class="s">Cable gland on the box; strain-relieve the cable.</text>
+
+  <!-- ===== Wire list ===== -->
+  <rect class="box" x="780" y="440" width="400" height="250"/>
+  <text x="792" y="462" class="title">Terminal blocks in the control box</text>
+  <text x="792" y="484" class="t">1  +24V: drive +24V ↔ pendant S0 11</text>
+  <text x="792" y="504" class="t">2  X3: drive X3 ↔ pendant S1 4</text>
+  <text x="792" y="524" class="t">3  COM: drive COM ↔ pendant S1 3 + H1; K2 A2, K2 12</text>
+  <text x="792" y="544" class="t">4  Lamp: drive TB ↔ pendant H1</text>
+  <text x="792" y="564" class="t">5  E-stop out: pendant S0 22 → TS1 A</text>
+  <text x="792" y="584" class="t">6  X4: drive X4 ← K2 11</text>
+  <text x="792" y="604" class="t">7  TS1 B → K2 A1</text>
+  <text x="792" y="630" class="s">Drive cable: 5 conductors (+24V, X3, COM, TB, X4).</text>
+  <text x="792" y="645" class="s">Pendant cable: 5 conductors (+24V, X3, COM, lamp, E-stop out).</text>
+  <text x="792" y="660" class="s">18 AWG stranded 8-conductor cable for both; 3 spares each.</text>
+  <text x="792" y="675" class="s">TS1 pair: high-temperature wire for the last 30 cm.</text>
+
+  <!-- how it works -->
+  <rect class="box" x="20" y="720" width="1160" height="270"/>
+  <text x="32" y="744" class="title">How it works</text>
+  <text x="32" y="768" class="t">Stop loop: drive +24V → block 1 → pendant S0 (both NC contacts) → block 5 → TS1 on the resistor → block 7 → K2 coil → COM.</text>
+  <text x="32" y="790" class="t">Loop closed: K2 energised, its 11–12 contact open, X4 open → the drive runs.</text>
+  <text x="32" y="812" class="t">E-stop pressed, resistor over 120 °C or any wire broken: K2 drops out, 11–12 close, X4 joins COM → external fault, the drive coasts to a stop.</text>
+  <text x="32" y="834" class="t">Reset: S1 joins X3 to COM (external reset). It cannot clear the fault while the E-stop is still pressed. FAULT RESET in the app does the same.</text>
+  <text x="32" y="856" class="t">Fault lamp: the drive's fault relay closes TA–TB on a fault, so +24V reaches H1 through block 4 and H1 lights. Relay = fault output (P4.02 = 2, factory value).</text>
+  <text x="32" y="878" class="t">On this GK3000 TA–TB is normally open and TA–TC normally closed (manual table 3-3): use TB. The first drive used TC.</text>
+  <text x="32" y="910" class="title">Drive settings</text>
+  <text x="32" y="932" class="t">P3.02 (X3) = 9 fault reset · P3.03 (X4) = 11 external fault, normally open · P4.02 (relay) = 2 fault output</text>
+  <text x="32" y="960" class="s">The drive's +24V supplies K2 (about 9 mA) and the LED lamp (about 20 mA), well within its rating. This stop is done by the drive's electronics, not by removing power:</text>
+  <text x="32" y="975" class="s">the disconnect beside the drive is the only way to remove power. Test the E-stop every time you start a session on the mill.</text>
+</svg>

@@ -1,0 +1,14 @@
+[Unit]
+Description=GK3000 VFD Modbus bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/vfd-control/pi-server
+ExecStart=/home/pi/vfd-control/venv/bin/python server.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

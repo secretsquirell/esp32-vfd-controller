@@ -1,0 +1,468 @@
+{
+  "format": 1,
+  "id": "gk3000_ct",
+  "name": "ATO GK3000-CT (groups P0..PE, A0..AC, U0)",
+  "manual": "ATO GK3000-CT user manual, communication chapter (2000H/1000H)",
+  "notes": "Not tested on hardware by this project. Monitor scale factors follow the manual; check them against the keypad.",
+  "serial": {
+    "baud": 9600,
+    "format": "8N1",
+    "address": 1,
+    "max_registers_per_read": 8,
+    "drive_setup": "Set the drive's command and frequency sources to communication and its baud rate / format / address to match the values here (P-group for communication in the manual)."
+  },
+  "parameters": {
+    "example": "P0-10",
+    "separator": "-",
+    "rules": [
+      {
+        "letter": "P",
+        "groups": "0-E",
+        "base": "0xF000",
+        "ram_base": "0x0000",
+        "about": "Px-yy -> Fxyy (EEPROM) / 0xyy (RAM)"
+      },
+      {
+        "letter": "A",
+        "groups": "0-C",
+        "base": "0xA000",
+        "ram_base": "0x4000",
+        "about": "Ax-yy -> Axyy (EEPROM) / 4xyy (RAM)"
+      },
+      {
+        "letter": "U",
+        "groups": "0-0",
+        "base": "0x7000",
+        "read_only": true,
+        "about": "U0-yy -> 70yy, read-only monitor codes"
+      }
+    ]
+  },
+  "control": {
+    "register": "0x2000",
+    "commands": {
+      "forward": 1,
+      "reverse": 2,
+      "jog_forward": 3,
+      "jog_reverse": 4,
+      "coast_stop": 5,
+      "stop": 6,
+      "fault_reset": 7
+    }
+  },
+  "frequency": {
+    "register": "0x1000",
+    "units": "percent",
+    "scale": 0.01,
+    "signed": true,
+    "max_frequency": {
+      "param": "P0-10",
+      "scale": 0.01
+    }
+  },
+  "run_status": {
+    "type": "values",
+    "register": "0x3000",
+    "forward": [
+      1
+    ],
+    "reverse": [
+      2
+    ],
+    "stopped": [
+      3
+    ]
+  },
+  "fault": {
+    "register": "0x8000",
+    "unknown": "Unknown fault",
+    "codes": {
+      "0": "No fault",
+      "2": "Acceleration overcurrent",
+      "3": "Deceleration overcurrent",
+      "4": "Constant-speed overcurrent",
+      "5": "Acceleration overvoltage",
+      "6": "Deceleration overvoltage",
+      "7": "Constant-speed overvoltage",
+      "8": "Buffer resistor overload",
+      "9": "Undervoltage",
+      "10": "VFD overload",
+      "11": "Motor overload",
+      "12": "Input phase loss",
+      "13": "Output phase loss",
+      "14": "Module overheat",
+      "15": "External fault",
+      "16": "Communication error",
+      "17": "Contactor error",
+      "18": "Current detection fault",
+      "19": "Motor autotuning fault",
+      "20": "Encoder/PG card fault",
+      "21": "Parameter read/write error",
+      "22": "VFD hardware fault",
+      "23": "Motor short to ground",
+      "26": "Run time reached",
+      "27": "User-defined fault 1",
+      "28": "User-defined fault 2",
+      "29": "Power-on time reached",
+      "30": "Load loss",
+      "31": "PID feedback lost",
+      "40": "Fast current limit timeout",
+      "41": "Motor switched during operation",
+      "42": "Excessive speed deviation",
+      "43": "Motor overspeed",
+      "45": "Motor overtemperature",
+      "90": "Encoder lines setting error",
+      "91": "Encoder not connected",
+      "92": "Initial position error",
+      "94": "Speed feedback error"
+    }
+  },
+  "monitor": [
+    {
+      "key": "comm_setpoint_pct",
+      "label": "Setpoint",
+      "register": "0x1000",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "%",
+      "signed": true
+    },
+    {
+      "key": "output_frequency",
+      "label": "Output frequency",
+      "register": "0x1001",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "Hz"
+    },
+    {
+      "key": "bus_voltage",
+      "label": "DC bus voltage",
+      "register": "0x1002",
+      "scale": 0.1,
+      "decimals": 1,
+      "unit": "V"
+    },
+    {
+      "key": "output_voltage",
+      "label": "Output voltage",
+      "register": "0x1003",
+      "scale": 1,
+      "decimals": 0,
+      "unit": "V"
+    },
+    {
+      "key": "output_current",
+      "label": "Output current",
+      "register": "0x1004",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "A"
+    },
+    {
+      "key": "output_power",
+      "label": "Output power",
+      "register": "0x1005",
+      "scale": 0.1,
+      "decimals": 1,
+      "unit": "kW"
+    },
+    {
+      "key": "output_torque",
+      "label": "Output torque",
+      "register": "0x1006",
+      "scale": 0.1,
+      "decimals": 1,
+      "unit": "%",
+      "signed": true
+    },
+    {
+      "key": "running_speed",
+      "label": "Motor speed",
+      "register": "0x1007",
+      "scale": 1,
+      "decimals": 0,
+      "unit": "rpm"
+    },
+    {
+      "key": "di_flags",
+      "label": "Inputs on",
+      "register": "0x1008",
+      "scale": 1,
+      "decimals": 0,
+      "object": "di",
+      "bits": [
+        "DI1",
+        "DI2",
+        "DI3",
+        "DI4",
+        "DI5",
+        "DI6",
+        "DI7",
+        "DI8",
+        "DI9",
+        "DI10"
+      ]
+    },
+    {
+      "key": "do_flags",
+      "label": "Outputs on",
+      "register": "0x1009",
+      "scale": 1,
+      "decimals": 0,
+      "object": "do",
+      "bits": [
+        "Y1",
+        "Y2",
+        "RELAY1",
+        "RELAY2",
+        "FMR",
+        "VY1",
+        "VY2",
+        "VY3",
+        "VY4",
+        "VY5"
+      ]
+    },
+    {
+      "key": "ai1_voltage",
+      "label": "AI1",
+      "register": "0x100A",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "V"
+    },
+    {
+      "key": "ai2_voltage",
+      "label": "AI2",
+      "register": "0x100B",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "V"
+    },
+    {
+      "key": "ai3_voltage",
+      "label": "AI3",
+      "register": "0x100C",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "V"
+    },
+    {
+      "key": "count_value",
+      "label": "Count",
+      "register": "0x100D",
+      "scale": 1,
+      "decimals": 0
+    },
+    {
+      "key": "length_value",
+      "label": "Length",
+      "register": "0x100E",
+      "scale": 1,
+      "decimals": 0
+    },
+    {
+      "key": "load_speed",
+      "label": "Load speed",
+      "register": "0x100F",
+      "scale": 1,
+      "decimals": 0
+    },
+    {
+      "key": "pid_setpoint",
+      "label": "PID setpoint",
+      "register": "0x1010",
+      "scale": 1,
+      "decimals": 0
+    },
+    {
+      "key": "pid_feedback",
+      "label": "PID feedback",
+      "register": "0x1011",
+      "scale": 1,
+      "decimals": 0
+    },
+    {
+      "key": "plc_step",
+      "label": "PLC step",
+      "register": "0x1012",
+      "scale": 1,
+      "decimals": 0
+    },
+    {
+      "key": "pulse_input_khz",
+      "label": "Pulse input",
+      "register": "0x1013",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "kHz"
+    },
+    {
+      "key": "feedback_speed",
+      "label": "Feedback speed",
+      "register": "0x1014",
+      "scale": 0.1,
+      "decimals": 1,
+      "unit": "Hz",
+      "signed": true
+    },
+    {
+      "key": "remaining_run_time",
+      "label": "Remaining run time",
+      "register": "0x1015",
+      "scale": 0.1,
+      "decimals": 1,
+      "unit": "min"
+    },
+    {
+      "key": "ai1_raw_voltage",
+      "label": "AI1 raw",
+      "register": "0x1016",
+      "scale": 0.001,
+      "decimals": 3,
+      "unit": "V"
+    },
+    {
+      "key": "ai2_raw_voltage",
+      "label": "AI2 raw",
+      "register": "0x1017",
+      "scale": 0.001,
+      "decimals": 3,
+      "unit": "V"
+    },
+    {
+      "key": "ai3_raw_voltage",
+      "label": "AI3 raw",
+      "register": "0x1018",
+      "scale": 0.001,
+      "decimals": 3,
+      "unit": "V"
+    },
+    {
+      "key": "line_speed",
+      "label": "Line speed",
+      "register": "0x1019",
+      "scale": 1,
+      "decimals": 0
+    },
+    {
+      "key": "power_on_time",
+      "label": "Power-on time",
+      "register": "0x101A",
+      "scale": 1,
+      "decimals": 0,
+      "unit": "min"
+    },
+    {
+      "key": "running_time",
+      "label": "Running time",
+      "register": "0x101B",
+      "scale": 0.1,
+      "decimals": 1,
+      "unit": "min"
+    },
+    {
+      "key": "pulse_input_hz",
+      "label": "Pulse input",
+      "register": "0x101C",
+      "scale": 1,
+      "decimals": 0,
+      "unit": "Hz"
+    },
+    {
+      "key": "comm_setting_value",
+      "label": "Comms setting",
+      "register": "0x101D",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "%",
+      "signed": true
+    },
+    {
+      "key": "actual_feedback_speed",
+      "label": "Actual feedback speed",
+      "register": "0x101E",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "Hz",
+      "signed": true
+    },
+    {
+      "key": "main_freq_x",
+      "label": "Main frequency X",
+      "register": "0x101F",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "Hz"
+    },
+    {
+      "key": "aux_freq_y",
+      "label": "Auxiliary frequency Y",
+      "register": "0x1020",
+      "scale": 0.01,
+      "decimals": 2,
+      "unit": "Hz"
+    }
+  ],
+  "outputs": {
+    "digital": {
+      "register": "0x2001",
+      "bits": [
+        "Y1",
+        "Y2",
+        "RELAY1",
+        "RELAY2",
+        "FMR",
+        "VY1",
+        "VY2",
+        "VY3",
+        "VY4",
+        "VY5"
+      ]
+    },
+    "analog": [
+      {
+        "name": "AO1",
+        "register": "0x2002"
+      },
+      {
+        "name": "AO2",
+        "register": "0x2003"
+      },
+      {
+        "name": "HDO",
+        "register": "0x2004"
+      }
+    ]
+  },
+  "maintenance": {
+    "password_register": "0x1F00",
+    "password_ok_value": "0x8888",
+    "register": "0x1F01",
+    "actions": {
+      "factory_reset": 1,
+      "clear_records": 2,
+      "restore_user_backup": 4,
+      "backup_user_params": 501
+    },
+    "resets_settings": [
+      "factory_reset"
+    ]
+  },
+  "settings": [
+    {
+      "title": "Speed",
+      "params": [
+        {
+          "code": "P0-10",
+          "name": "Maximum frequency",
+          "decimals": 2,
+          "unit": "Hz",
+          "note": "The app and controller scale speed to this",
+          "role": "max_frequency"
+        }
+      ]
+    }
+  ]
+}

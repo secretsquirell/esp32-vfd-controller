@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <style>
+    .box{fill:#f7f7f7;stroke:#333;stroke-width:1.5}
+    .title{font-weight:bold;font-size:14px}
+    .pin{font-size:12px}
+    .small{font-size:11px;fill:#444}
+    .w{fill:none;stroke-width:2.5}
+  </style>
+  <rect width="1200" height="860" fill="#fff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold">GK3000 VFD – ESP32 controller wiring (DevKitC-1 board + Waveshare TTL TO RS485 (B))</text>
+  <text x="20" y="48" class="small">Wire colours are suggestions. Check every terminal name against the labels on your parts before power-up.</text>
+
+  <!-- 120 V control supply -->
+  <rect class="box" x="20" y="80" width="200" height="170"/>
+  <text x="30" y="100" class="title">120 V control feed</text>
+  <text x="30" y="120" class="pin">via Q2 (4 A) and</text>
+  <text x="30" y="138" class="pin">T1/T2 – see power diagram</text>
+  <text x="30" y="166" class="pin">L (hot)</text>
+  <text x="30" y="196" class="pin">N (neutral)</text>
+  <text x="30" y="226" class="pin">PE (ground)</text>
+
+  <!-- PS1 -->
+  <rect class="box" x="280" y="80" width="170" height="170"/>
+  <text x="290" y="100" class="title">PS1 5 V supply</text>
+  <text x="290" y="116" class="small">Mean Well HDR-15-5</text>
+  <text x="290" y="166" class="pin">L</text>
+  <text x="290" y="196" class="pin">N</text>
+  <text x="290" y="226" class="pin">⏚</text>
+  <text x="400" y="166" class="pin">+V</text>
+  <text x="400" y="196" class="pin">−V</text>
+  <path class="w" stroke="#8B4513" d="M220 162 H280"/>
+  <path class="w" stroke="#1f5fbf" d="M220 192 H280"/>
+  <path class="w" stroke="#2e8b2e" d="M220 222 H280"/>
+
+  <!-- ESP32 on carrier -->
+  <rect class="box" x="520" y="80" width="230" height="300"/>
+  <text x="530" y="100" class="title">U1 ESP32-S3 DevKitC-1</text>
+  <text x="530" y="116" class="small">on X1 DIN carrier terminals</text>
+  <text x="530" y="166" class="pin">5V</text>
+  <text x="530" y="196" class="pin">GND</text>
+  <text x="650" y="246" class="pin">3V3</text>
+  <text x="650" y="276" class="pin">GND</text>
+  <text x="650" y="306" class="pin">GPIO17 (TX)</text>
+  <text x="650" y="336" class="pin">GPIO18 (RX)</text>
+  <text x="530" y="246" class="pin">GPIO8 (SDA)</text>
+  <text x="530" y="276" class="pin">GPIO9 (SCL)</text>
+  <text x="530" y="306" class="pin">3V3</text>
+  <text x="530" y="336" class="pin">GND</text>
+  <path class="w" stroke="#d11" d="M450 162 H520"/>
+  <path class="w" stroke="#000" d="M450 192 H520"/>
+
+  <!-- OLED -->
+  <rect class="box" x="280" y="280" width="170" height="130"/>
+  <text x="290" y="300" class="title">DS1 SSD1306 OLED</text>
+  <text x="400" y="246" class="pin" visibility="hidden">.</text>
+  <text x="400" y="326" class="pin">SDA</text>
+  <text x="400" y="348" class="pin">SCL</text>
+  <text x="400" y="370" class="pin">VCC</text>
+  <text x="400" y="392" class="pin">GND</text>
+  <path class="w" stroke="#1f5fbf" d="M520 242 H490 V322 H450"/>
+  <path class="w" stroke="#e6a100" d="M520 272 H500 V344 H450"/>
+  <path class="w" stroke="#d11" d="M520 302 H510 V366 H450"/>
+  <path class="w" stroke="#000" d="M520 332 H515 V388 H450"/>
+
+  <!-- RS485 converter -->
+  <rect class="box" x="820" y="80" width="200" height="300"/>
+  <text x="830" y="100" class="title">U2 Waveshare</text>
+  <text x="830" y="116" class="title">TTL TO RS485 (B)</text>
+  <text x="830" y="134" class="small">120 Ω DIP switch: ON</text>
+  <text x="830" y="246" class="pin">VCC</text>
+  <text x="830" y="276" class="pin">GND</text>
+  <text x="830" y="306" class="pin">RXD</text>
+  <text x="830" y="336" class="pin">TXD</text>
+  <text x="960" y="166" class="pin">A+</text>
+  <text x="960" y="196" class="pin">B−</text>
+  <text x="950" y="226" class="pin">SGND</text>
+  <path class="w" stroke="#d11" d="M750 242 H820"/>
+  <path class="w" stroke="#000" d="M750 272 H820"/>
+  <path class="w" stroke="#7a2fbf" d="M750 302 H820"/>
+  <path class="w" stroke="#e67e00" d="M750 332 H820"/>
+  <text x="530" y="400" class="small">If the drive never answers, swap GPIO17/18 in config.h</text>
+
+  <!-- Cat5e -->
+  <path class="w" stroke="#1f5fbf" d="M1020 162 H1080 V470"/>
+  <path class="w" stroke="#1f5fbf" stroke-dasharray="6 4" d="M1020 192 H1100 V470"/>
+  <path class="w" stroke="#8B4513" d="M1020 222 H1120 V470"/>
+  <text x="700" y="440" class="small">Cat5e STP: blue = A+, blue/white (dashed) = B−, brown pair = SGND</text>
+
+  <!-- VFD -->
+  <rect class="box" x="560" y="470" width="620" height="230"/>
+  <text x="575" y="492" class="title">ATO GK3000-2S0022G drive (control and power terminals)</text>
+  <text x="990" y="520" class="pin">485+</text>
+  <text x="990" y="545" class="pin">485−</text>
+  <text x="990" y="570" class="pin">GND</text>
+  <text x="940" y="595" class="small">R2 120 Ω across 485+ / 485− (optional)</text>
+  <path stroke="#333" stroke-width="1.5" fill="none" d="M1050 516 V520 M1050 537 V541"/>
+  <rect x="1045" y="520" width="10" height="17" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <circle cx="1050" cy="516" r="2.5" fill="#333"/><circle cx="1050" cy="541" r="2.5" fill="#333"/>
+  <text x="1058" y="533" class="small">R2</text>
+  <path class="w" stroke="#1f5fbf" d="M1080 470 V516 H1035"/>
+  <path class="w" stroke="#1f5fbf" stroke-dasharray="6 4" d="M1100 470 V541 H1035"/>
+  <path class="w" stroke="#8B4513" d="M1120 470 V566 H1030"/>
+  <text x="580" y="530" class="pin">X4</text>
+  <text x="580" y="555" class="pin">X3</text>
+  <text x="580" y="580" class="pin">COM</text>
+  <text x="580" y="605" class="pin">+24V, TA / TB (lamp)</text>
+  <text x="580" y="630" class="pin">L1  N  ⏚</text>
+  <text x="760" y="630" class="pin">U  V  W  ⏚</text>
+  <text x="920" y="630" class="pin">P+   PB</text>
+
+  <!-- E-stop chain -->
+  <rect class="box" x="20" y="470" width="470" height="120"/>
+  <text x="30" y="490" class="title">Stop / reset / fault lamp (drive's own 24 V) – see stop_reset</text>
+  <text x="30" y="515" class="pin">Pendant on the mill: S0 E-stop, S1 reset, H1 24 V lamp → terminal blocks 1–7</text>
+  <text x="30" y="540" class="pin">and K2 in the control box → drive +24V, COM, X3, X4, TA/TB</text>
+  <text x="30" y="565" class="small">E-stop, hot resistor (TS1) or broken wire drops K2 → X4 closes → drive coasts to a stop.</text>
+  <path class="w" stroke="#bf1f8f" d="M490 512 H530 V526 H560"/>
+  <path class="w" stroke="#bf1f8f" d="M490 537 H520 V551 H560"/>
+  <path class="w" stroke="#bf1f8f" d="M490 562 H510 V601 H560"/>
+
+  <!-- 240 V -->
+  <rect class="box" x="20" y="610" width="470" height="90"/>
+  <text x="30" y="630" class="title">240 V drive feed</text>
+  <text x="30" y="652" class="pin">Panel 2-pole 20 A → Q1 disconnect beside the drive → drive L1, N, ⏚</text>
+  <text x="30" y="674" class="small">Never enters the control box. Q1 is the drive's only disconnect – lock it off before work.</text>
+  <path class="w" stroke="#000" d="M490 652 H560"/>
+
+  <!-- Motor and resistors -->
+  <rect class="box" x="700" y="740" width="200" height="90"/>
+  <text x="710" y="760" class="title">Bridgeport motor</text>
+  <text x="710" y="782" class="pin">U V W + ground</text>
+  <text x="710" y="802" class="small">Lapp VFD cable, shield to</text>
+  <text x="710" y="816" class="small">ground at the drive end</text>
+  <path class="w" stroke="#555" d="M790 640 V740"/>
+  <rect class="box" x="930" y="740" width="250" height="90"/>
+  <text x="940" y="760" class="title">BR1 (100 Ω 300 W)</text>
+  <text x="940" y="782" class="pin">across P+ and PB</text>
+  <text x="940" y="802" class="small">Never connect to P−. TS1 bolted</text>
+  <text x="940" y="816" class="small">to the resistor body.</text>
+  <path class="w" stroke="#555" d="M940 640 V740"/>
+
+  <!-- notes -->
+  <rect class="box" x="20" y="720" width="470" height="110"/>
+  <text x="30" y="740" class="title">Notes</text>
+  <text x="30" y="762" class="pin">Fault lamp H1 (in the pendant): TA jumpered to +24V, TB → H1 → COM.</text>
+  <text x="30" y="784" class="small">Check which relay contact closes on fault in the drive manual;</text>
+  <text x="30" y="800" class="small">relay function P4.02 = 2 (fault).</text>
+  <text x="30" y="820" class="small">Cat5e drain: ground at the controller end only.</text>
+</svg>

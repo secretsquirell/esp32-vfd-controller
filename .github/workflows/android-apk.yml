@@ -1,0 +1,71 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["android-app/**", ".github/workflows/android-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # The GitHub runner already has the Android SDK (ANDROID_HOME) with licences
+      # accepted; Gradle downloads the exact platform/build-tools it needs.
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/VFD-Control.apk"
+
+      - name: Keep the APK with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: VFD-Control-apk
+          path: VFD-Control.apk
+
+      # Each build is its own release (tag build-N) marked "Latest", so it always shows on the
+      # Releases page and https://github.com/<owner>/<repo>/releases/latest opens the newest one.
+      # Re-using one tag for every build made the release disappear from the Releases list
+      # (and from the GitHub mobile app).
+      - name: Publish release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: build-${{ github.run_number }}
+        run: |
+          gh release create "$TAG" VFD-Control.apk \
+            --target "$GITHUB_SHA" \
+            --latest \
+            --title "VFD Control app (build ${{ github.run_number }})" \
+            --notes "Tablet app built from commit ${GITHUB_SHA::7}. Open this page on the tablet and tap VFD-Control.apk to install or update. The newest build is always at https://github.com/${{ github.repository }}/releases/latest"
+
+      - name: Remove old releases (keep the newest 5)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The old single "latest" release from earlier versions of this workflow
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("build-"))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
+          while read -r tag; do
+            gh release delete "$tag" --yes --cleanup-tag || true
+          done

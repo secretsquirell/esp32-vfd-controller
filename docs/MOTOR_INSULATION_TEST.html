@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insulation-testing the mill motor and cable</title>
+<style>
+:root { color-scheme: light dark; --fg:#1f2328; --bg:#fff; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --bg:#0d1117; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#4493f8; } }
+body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+       color: var(--fg); background: var(--bg); max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+h1, h2 { border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h1, h2, h3 { margin-top: 1.6em; line-height: 1.25; }
+a { color: var(--link); }
+code { font: 85% ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: .15em .35em; border-radius: 4px; }
+pre { background: var(--code); padding: 14px; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 1em 0; }
+th, td { border: 1px solid var(--line); padding: 6px 12px; vertical-align: top; }
+th { background: var(--code); text-align: left; }
+tr:nth-child(even) td { background: color-mix(in srgb, var(--code) 60%, transparent); }
+img { max-width: 100%; background: #fff; }
+@media print {
+  :root { --fg:#000; --bg:#fff; --muted:#444; --line:#999; --code:#f2f2f2; --link:#0645ad; }
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  table { display: table; width: 100%; font-size: 9pt; }
+  pre { white-space: pre-wrap; word-break: break-all; overflow: visible; }
+  tr, img, pre { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+@page { size: letter; margin: 15mm 14mm; }
+blockquote { color: var(--muted); border-left: 4px solid var(--line); margin: 0; padding: 0 1em; }
+</style>
+<style>@page { size: letter landscape; }</style>
+</head>
+<body>
+<!-- Generated from MOTOR_INSULATION_TEST.md by tools/md2html.py. Edit the .md file, then run: make docs -->
+<h1 id="insulation-testing-the-mill-motor-and-cable">Insulation-testing the mill motor and cable</h1>
+<p>An insulation tester ("megger") puts a high DC voltage between the motor windings and the frame and measures how much
+leaks. A multimeter only finds dead shorts; a megger also finds weak insulation that breaks down under a drive's
+voltage. Use <strong>500 V DC</strong> for this 230/460 V motor.</p>
+<p>These steps are written for the <strong>Klein ET600</strong>; other testers work the same way with different controls.</p>
+<blockquote>
+<p><strong>Danger.</strong> The test puts 500 V on the leads. Don't touch the clips, motor leads or cable while a test is running.</p>
+</blockquote>
+<h2 id="1-make-it-dead-and-isolate-the-drive">1. Make it dead and isolate the drive</h2>
+<ol>
+<li>Pull Q1 and lock it off. Wait <strong>10 minutes</strong> for the drive's capacitors to discharge, and check its charge light is
+   out.</li>
+<li>Disconnect the motor leads from the drive's <strong>U, V, W</strong> terminals. The drive must be completely out of the
+   circuit: the test voltage would destroy it.</li>
+<li>Make sure the drum switch on the head isn't between the tester and the windings, or test on the motor side of it.</li>
+<li>Leave the motor's <strong>230 V (low-voltage) jumpers</strong> in place, so the three line leads (T1, T2, T3) connect all the
+   windings. Check they match the low-voltage diagram on the nameplate.</li>
+</ol>
+<h2 id="2-set-up-the-meter">2. Set up the meter</h2>
+<ol>
+<li>Black lead in <strong>COM</strong>, red lead in <strong>VΩ</strong>. Use the heavy-duty alligator clips that come with it.</li>
+<li>Check the leads are dead: set the switch to AC volts and confirm 0 V between the motor leads and the frame.</li>
+<li>Turn the function switch to the <strong>500 V</strong> insulation position.</li>
+</ol>
+<h2 id="3-test-each-lead-to-ground">3. Test each lead to ground</h2>
+<ol>
+<li>Clip <strong>black</strong> to bare metal on the motor frame (a terminal-box screw, or scrape a little paint off).</li>
+<li>Clip <strong>red</strong> to <strong>T1</strong>.</li>
+<li>Press <strong>LOCK</strong>, then <strong>TEST</strong>: the lock icon shows and the meter beeps, and the test runs hands-free. (Or press and
+   hold TEST.)</li>
+<li>Wait <strong>60 seconds</strong> and note the reading. It normally climbs over the first seconds as the insulation charges.</li>
+<li>Press <strong>TEST</strong> to end the test. Leave the clips on a few seconds so the meter discharges the winding.</li>
+<li>Repeat with red on <strong>T2</strong>, then <strong>T3</strong>. All three should read about the same.</li>
+</ol>
+<h2 id="4-read-the-result">4. Read the result</h2>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Over 100 MΩ, or "&gt;4000 MΩ"</td>
+<td>Good</td>
+</tr>
+<tr>
+<td>2–100 MΩ</td>
+<td>Usable but worth watching. Damp or dirty insulation reads here; a dry-out can bring it back</td>
+</tr>
+<tr>
+<td>Under about 1–2 MΩ</td>
+<td>Don't run it on the drive: the motor needs drying out, cleaning or professional repair</td>
+</tr>
+<tr>
+<td>Near 0</td>
+<td>Ground fault</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-check-the-winding-balance">5. Check the winding balance</h2>
+<p>Set the meter to ohms (Ω). Measure <strong>T1–T2, T2–T3 and T1–T3</strong>. Expect a few ohms each, all within about <strong>5 %</strong> of each
+other. An open reading, or one pair noticeably lower, points to a broken or shorted winding.</p>
+<h2 id="6-test-the-motor-cable">6. Test the motor cable</h2>
+<p>Disconnect the drive-to-motor cable at both ends. At 500 V, test each conductor to the ground wire, and each conductor
+to the others. Every reading should be high (hundreds of MΩ or more). A nicked cable faults just like a bad motor.</p>
+<h2 id="7-reconnect">7. Reconnect</h2>
+<p>Reconnect only when all the readings are good. Note the readings and the date: comparing them with later tests shows
+whether the insulation is getting worse.</p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>T1–frame</th>
+<th>T2–frame</th>
+<th>T3–frame</th>
+<th>T1–T2 Ω</th>
+<th>T2–T3 Ω</th>
+<th>T1–T3 Ω</th>
+<th>Cable</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-08</td>
+<td>5.5 GΩ</td>
+<td>5.5 GΩ</td>
+<td>5.5 GΩ</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>UNI-T tester, 500 V. Before fitting the replacement drive. Winding balance and cable not recorded</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</body></html>

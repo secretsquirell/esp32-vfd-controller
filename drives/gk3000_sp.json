@@ -1,0 +1,562 @@
+{
+  "format": 1,
+  "id": "gk3000_sp",
+  "name": "ATO GK3000-2S0022G (single-phase manual: groups P0..P9, PA, PF)",
+  "manual": "ATO \"GK3000 single-phase VFD\" user manual, communication chapter (2000H/2001H/2100H)",
+  "notes": "Tested with a GK3000-2S0022G (240 V, 2.2 kW). This drive answers only one register per read request; the controller detects that and reads one at a time.",
+  "serial": {
+    "baud": 9600,
+    "format": "8N2",
+    "address": 1,
+    "max_registers_per_read": 13,
+    "drive_setup": "P3.09 = 133 (Modbus RTU, 8-N-2, 9600), P3.10 = 1 (address), P0.01 = 4 (frequency from the serial port), P0.03 = 2 (commands from the serial port), P3.11 = 1.0 s (comms timeout)"
+  },
+  "parameters": {
+    "example": "P0.06",
+    "rules": [
+      {
+        "letter": "P",
+        "groups": "0-F",
+        "base": "0x0000",
+        "about": "GGnnH: P0.06 -> 0006H, P3.09 -> 0309H, PA.01 -> 0A01H"
+      }
+    ]
+  },
+  "control": {
+    "register": "0x2000",
+    "commands": {
+      "forward": 2,
+      "reverse": 3,
+      "jog_forward": 5,
+      "jog_reverse": 6,
+      "stop": 7,
+      "coast_stop": 8,
+      "fault_reset": 10
+    },
+    "jog_stop": 9,
+    "about": "2000H: 1 RUN, 2 FWD, 3 REV, 4 JOG, 5 FWD JOG, 6 REV JOG, 7 decelerate and stop, 8 free stop, 9 JOG STOP, 0AH reset"
+  },
+  "frequency": {
+    "register": "0x2001",
+    "units": "hz",
+    "scale": 0.01,
+    "max_frequency": {
+      "param": "P0.06",
+      "scale": 0.01
+    }
+  },
+  "run_status": {
+    "type": "bits",
+    "register": "0x2101",
+    "running_mask": 1,
+    "reverse_mask": 4
+  },
+  "fault": {
+    "register": "0x2100",
+    "unknown": "Unknown fault",
+    "codes": {
+      "0": "No fault",
+      "1": "E-01",
+      "2": "E-02",
+      "3": "E-03",
+      "4": "E-04",
+      "5": "E-05",
+      "6": "E-06",
+      "7": "E-07",
+      "8": "E-08",
+      "9": "E-09",
+      "10": "E-10",
+      "11": "E-11",
+      "12": "E-12",
+      "13": "E-13",
+      "14": "E-14",
+      "15": "E-15",
+      "16": "E-16",
+      "17": "E-17",
+      "18": "E-18",
+      "19": "E-19",
+      "20": "E-20"
+    }
+  },
+  "monitor": [
+    {
+      "key": "set_frequency",
+      "label": "Set frequency",
+      "register": "0x2102",
+      "scale": 0.01,
+      "unit": "Hz",
+      "decimals": 2,
+      "poll": "slow"
+    },
+    {
+      "key": "output_frequency",
+      "label": "Output frequency",
+      "register": "0x2103",
+      "scale": 0.01,
+      "unit": "Hz",
+      "decimals": 2
+    },
+    {
+      "key": "output_current",
+      "label": "Output current",
+      "register": "0x2104",
+      "scale": 0.1,
+      "unit": "A",
+      "decimals": 1
+    },
+    {
+      "key": "bus_voltage",
+      "label": "DC bus voltage",
+      "register": "0x2105",
+      "scale": 1,
+      "unit": "V",
+      "decimals": 0,
+      "poll": "slow"
+    },
+    {
+      "key": "output_voltage",
+      "label": "Output voltage",
+      "register": "0x2106",
+      "scale": 1,
+      "unit": "V",
+      "decimals": 0,
+      "poll": "slow"
+    },
+    {
+      "key": "running_speed",
+      "label": "Motor speed",
+      "register": "0x2107",
+      "scale": 1,
+      "unit": "rpm",
+      "decimals": 0,
+      "poll": "slow"
+    },
+    {
+      "key": "ai1_voltage",
+      "label": "Analog input VI",
+      "register": "0x2109",
+      "scale": 0.01,
+      "unit": "V",
+      "decimals": 2,
+      "poll": "slow"
+    },
+    {
+      "key": "ai2_voltage",
+      "label": "Analog input CI",
+      "register": "0x210A",
+      "scale": 0.01,
+      "unit": "",
+      "decimals": 2,
+      "poll": "slow"
+    },
+    {
+      "key": "di_flags",
+      "label": "Inputs on",
+      "register": "0x210C",
+      "scale": 1,
+      "poll": "slow",
+      "object": "di",
+      "bits": [
+        "DI1",
+        "DI2",
+        "DI3",
+        "DI4",
+        "DI5",
+        "DI6",
+        "DI7",
+        "DI8",
+        "DI9",
+        "DI10"
+      ]
+    }
+  ],
+  "option_sets": {
+    "terminal_functions": [
+      {
+        "value": 0,
+        "label": "Idle"
+      },
+      {
+        "value": 10,
+        "label": "Free-stop input"
+      },
+      {
+        "value": 11,
+        "label": "External stop"
+      },
+      {
+        "value": 13,
+        "label": "Running prohibited"
+      },
+      {
+        "value": 17,
+        "label": "External reset"
+      },
+      {
+        "value": 18,
+        "label": "External fault (NO)"
+      }
+    ]
+  },
+  "settings_footer": "The manual doesn't say whether values written over Modbus survive a power-off. After changing settings, turn the drive off and on (wait for the charge light to go out), then open this page again to check them. Factory reset (P3.01) and the motor autotune (PA.00) must be done on the keypad: a factory reset also resets the communication settings, which would cut the app off.",
+  "settings": [
+    {
+      "title": "Motor (from the nameplate)",
+      "note": "Enter these from the motor's plate. Run the autotune (PA.00 = 1) on the keypad afterwards.",
+      "params": [
+        {
+          "code": "PA.01",
+          "name": "Rated voltage",
+          "unit": "V",
+          "note": "230 for a 230/460 V motor wired for low voltage",
+          "min": 1,
+          "max": 250,
+          "role": "rated_voltage"
+        },
+        {
+          "code": "PA.02",
+          "name": "Rated current",
+          "decimals": 1,
+          "unit": "A",
+          "note": "Full-load amps at 230 V",
+          "min": 1,
+          "max": 200,
+          "role": "rated_current"
+        },
+        {
+          "code": "PA.03",
+          "name": "Rated frequency",
+          "unit": "Hz",
+          "recommended": 60,
+          "min": 1,
+          "max": 400,
+          "role": "rated_frequency"
+        },
+        {
+          "code": "PA.04",
+          "name": "Rated speed",
+          "unit": "rpm",
+          "note": "About 1,725 for a 4-pole 60 Hz motor",
+          "min": 1,
+          "max": 9999,
+          "role": "rated_speed"
+        },
+        {
+          "code": "PA.05",
+          "name": "Motor poles",
+          "recommended": 4,
+          "note": "2 for a ~3,450 rpm motor",
+          "min": 2,
+          "max": 16
+        },
+        {
+          "code": "P9.13",
+          "name": "Motor type",
+          "recommended": 0,
+          "note": "0000 = three-phase motor",
+          "hex_digits": 4
+        }
+      ]
+    },
+    {
+      "title": "Speed and ramps",
+      "params": [
+        {
+          "code": "P0.00",
+          "name": "Control mode",
+          "recommended": 0,
+          "options": [
+            {
+              "value": 0,
+              "label": "V/F"
+            },
+            {
+              "value": 1,
+              "label": "Sensorless vector"
+            }
+          ],
+          "note": "Start with V/F. Sensorless vector only after the motor autotune (PA.00 = 1 on the keypad) with the nameplate values entered: without it the drive can overspeed or draw too much current"
+        },
+        {
+          "code": "P0.04",
+          "name": "Direction",
+          "recommended": 0,
+          "options": [
+            {
+              "value": 0,
+              "label": "Reverse allowed"
+            },
+            {
+              "value": 16,
+              "label": "Reverse prohibited"
+            }
+          ],
+          "note": "The factory value blocks the REVERSE button",
+          "hex_digits": 2
+        },
+        {
+          "code": "P0.06",
+          "name": "Maximum frequency",
+          "decimals": 2,
+          "unit": "Hz",
+          "recommended": 6000,
+          "note": "The app and controller scale speed to this",
+          "min": 1000,
+          "max": 40000,
+          "role": "max_frequency"
+        },
+        {
+          "code": "P0.07",
+          "name": "Base frequency",
+          "decimals": 2,
+          "unit": "Hz",
+          "recommended": 6000,
+          "min": 1000,
+          "max": 40000,
+          "role": "base_frequency"
+        },
+        {
+          "code": "P0.19",
+          "name": "Upper limit",
+          "decimals": 2,
+          "unit": "Hz",
+          "recommended": 6000,
+          "max": 40000,
+          "role": "upper_limit"
+        },
+        {
+          "code": "P0.20",
+          "name": "Lower limit",
+          "decimals": 2,
+          "unit": "Hz",
+          "recommended": 0,
+          "max": 40000
+        },
+        {
+          "code": "P0.12",
+          "name": "Carrier frequency",
+          "decimals": 1,
+          "unit": "kHz",
+          "recommended": 80,
+          "note": "Lower it if the drive runs hot",
+          "min": 10,
+          "max": 160
+        },
+        {
+          "code": "P0.17",
+          "name": "Acceleration time",
+          "decimals": 1,
+          "unit": "s",
+          "recommended": 30,
+          "note": "Longer if it trips on overcurrent when starting",
+          "min": 1,
+          "max": 36000,
+          "role": "accel_time"
+        },
+        {
+          "code": "P0.18",
+          "name": "Deceleration time",
+          "decimals": 1,
+          "unit": "s",
+          "recommended": 30,
+          "note": "Longer if it trips on overvoltage when stopping",
+          "min": 1,
+          "max": 36000,
+          "role": "decel_time"
+        },
+        {
+          "code": "P2.05",
+          "name": "Stop mode",
+          "recommended": 0,
+          "options": [
+            {
+              "value": 0,
+              "label": "Decelerate"
+            },
+            {
+              "value": 1,
+              "label": "Coast (free stop)"
+            },
+            {
+              "value": 2,
+              "label": "Decelerate + DC brake"
+            }
+          ],
+          "note": "The app's COAST STOP still coasts"
+        },
+        {
+          "code": "P3.06",
+          "name": "Jog frequency",
+          "decimals": 2,
+          "unit": "Hz",
+          "recommended": 500,
+          "note": "Speed of the JOG buttons",
+          "max": 6000,
+          "role": "jog_frequency"
+        },
+        {
+          "code": "P3.07",
+          "name": "Jog acceleration",
+          "decimals": 1,
+          "unit": "s",
+          "recommended": 20,
+          "min": 1,
+          "max": 36000,
+          "role": "jog_accel_time"
+        },
+        {
+          "code": "P3.08",
+          "name": "Jog deceleration",
+          "decimals": 1,
+          "unit": "s",
+          "recommended": 20,
+          "min": 1,
+          "max": 36000,
+          "role": "jog_decel_time"
+        }
+      ]
+    },
+    {
+      "title": "Protection and braking",
+      "params": [
+        {
+          "code": "P5.01",
+          "name": "Overload coefficient",
+          "unit": "%",
+          "recommended_from": {
+            "param": "PA.02",
+            "factor": 1.0,
+            "min": 20,
+            "max": 120
+          },
+          "note": "Motor FLA ÷ 10 A × 100 (7.0 A motor = 70 %)",
+          "min": 20,
+          "max": 120
+        },
+        {
+          "code": "P5.07",
+          "name": "Restart after power failure",
+          "recommended": 0,
+          "options": [
+            {
+              "value": 0,
+              "label": "Off"
+            },
+            {
+              "value": 1,
+              "label": "On"
+            }
+          ],
+          "note": "Keep off: the mill must not start by itself"
+        },
+        {
+          "code": "P5.09",
+          "name": "Automatic fault resets",
+          "recommended": 0,
+          "note": "Keep at 0",
+          "max": 10
+        },
+        {
+          "code": "P5.11",
+          "name": "Input phase-loss check",
+          "recommended": 0,
+          "options": [
+            {
+              "value": 0,
+              "label": "Off"
+            },
+            {
+              "value": 1,
+              "label": "On"
+            }
+          ],
+          "note": "Off: the supply is single-phase"
+        },
+        {
+          "code": "P9.10",
+          "name": "Braking duty",
+          "decimals": 1,
+          "unit": "%",
+          "recommended": 300,
+          "note": "Raise to 50 % if it trips on overvoltage when stopping",
+          "max": 1000
+        }
+      ]
+    },
+    {
+      "title": "Terminals",
+      "params": [
+        {
+          "code": "P4.02",
+          "name": "X3 function (reset button S1)",
+          "recommended": 17,
+          "options": "terminal_functions"
+        },
+        {
+          "code": "P4.03",
+          "name": "X4 function (E-stop relay K2)",
+          "recommended": 18,
+          "options": "terminal_functions"
+        },
+        {
+          "code": "P4.12",
+          "name": "Relay TA/TB/TC function",
+          "recommended": 15,
+          "note": "15 = drive fault, for the H1 lamp",
+          "max": 40
+        }
+      ]
+    },
+    {
+      "title": "Communications",
+      "note": "These connect the drive to the controller. The ones marked locked can only be changed on the keypad.",
+      "params": [
+        {
+          "code": "P3.09",
+          "name": "Comms format",
+          "recommended": 307,
+          "note": "133 = Modbus RTU, 8-N-2, 9600 (each digit is a setting; the drive stores the digits as hex). Changing this from the app would cut the app off from the drive. Change it on the keypad.",
+          "locked": true,
+          "hex_digits": 3
+        },
+        {
+          "code": "P3.10",
+          "name": "Drive address",
+          "recommended": 1,
+          "note": "Changing this from the app would cut the app off from the drive. Change it on the keypad.",
+          "locked": true
+        },
+        {
+          "code": "P0.01",
+          "name": "Frequency source",
+          "recommended": 4,
+          "note": "4 = serial port. Changing this from the app would cut the app off from the drive. Change it on the keypad.",
+          "locked": true
+        },
+        {
+          "code": "P0.03",
+          "name": "Command source",
+          "recommended": 2,
+          "note": "2 = serial port. Changing this from the app would cut the app off from the drive. Change it on the keypad.",
+          "locked": true
+        },
+        {
+          "code": "P3.11",
+          "name": "Comms timeout",
+          "decimals": 1,
+          "unit": "s",
+          "recommended": 10,
+          "note": "The drive trips if the controller goes silent this long. 0 = off",
+          "max": 1000
+        },
+        {
+          "code": "P3.12",
+          "name": "Response delay",
+          "unit": "ms",
+          "recommended": 5,
+          "max": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <style>
+    .box{fill:#f7f7f7;stroke:#333;stroke-width:1.5}
+    .dev{fill:#fff;stroke:#333;stroke-width:1.5}
+    .title{font-weight:bold;font-size:14px}
+    .t{font-size:12px}
+    .s{font-size:11px;fill:#444}
+    .w{fill:none;stroke-width:3}
+    .term{fill:#fff;stroke:#333;stroke-width:1.5}
+  </style>
+  <rect width="1200" height="760" fill="#fff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold">Braking resistor wiring – GK3000-2S0022G</text>
+  <text x="20" y="48" class="s">BR1 (100 Ω 300 W) takes the motor's braking energy from the drive's DC bus. TS1 on its body opens the E-stop loop if it overheats.</text>
+
+  <!-- Drive power terminals -->
+  <rect class="box" x="20" y="80" width="300" height="520"/>
+  <text x="34" y="104" class="title">GK3000-2S0022G</text>
+  <text x="34" y="120" class="title">power terminals</text>
+  <circle class="term" cx="300" cy="170" r="9"/><text x="250" y="174" class="t">L1</text>
+  <circle class="term" cx="300" cy="210" r="9"/><text x="250" y="214" class="t">N</text>
+  <circle class="term" cx="300" cy="250" r="9"/><text x="250" y="254" class="t">⏚ PE</text>
+  <text x="34" y="214" class="s">240 V from Q1</text>
+  <circle class="term" cx="300" cy="310" r="9"/><text x="250" y="314" class="t">P+</text>
+  <circle class="term" cx="300" cy="360" r="9"/><text x="250" y="364" class="t">PB</text>
+  <circle class="term" cx="300" cy="420" r="9"/><text x="250" y="424" class="t">P−</text>
+  <text x="34" y="350" class="s">DC bus: about 340 V,</text>
+  <text x="34" y="366" class="s">up to ~390 V while braking</text>
+  <text x="34" y="424" class="s" fill="#b00">P− : leave empty</text>
+  <circle class="term" cx="300" cy="490" r="9"/><text x="250" y="494" class="t">U V W</text>
+  <circle class="term" cx="300" cy="540" r="9"/><text x="250" y="544" class="t">⏚ PE</text>
+  <text x="34" y="516" class="s">to the Bridgeport motor</text>
+
+  <!-- Mounting plate (drawn first so the leads sit on top) -->
+  <rect x="540" y="200" width="420" height="300" fill="#eef2f6" stroke="#7a8a9a" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+  <!-- Case ground to GB1 -->
+  <path class="w" stroke="#2e8b2e" d="M540 470 H400"/>
+  <text x="400" y="462" class="s">case ground → GB1</text>
+  <text x="400" y="488" class="s">(ground point by the drive)</text>
+
+  <!-- Resistor power leads -->
+  <path class="w" stroke="#e07000" d="M309 310 H600"/>
+  <path class="w" stroke="#e07000" d="M309 360 H600"/>
+  <text x="340" y="298" class="s">1000 V heat-resistant wire</text>
+  <text x="340" y="380" class="s">no polarity</text>
+
+  <!-- Mounting plate + resistor -->
+  <text x="552" y="222" class="s">metal plate or outside of the enclosure, guard + air gap</text>
+  <text x="600" y="252" class="title">BR1 braking resistor</text>
+  <text x="600" y="270" class="s">uxcell 100 Ω 300 W, aluminum housed (both leads at one end)</text>
+  <rect class="dev" x="600" y="285" width="300" height="100" rx="6"/>
+  <path stroke="#333" stroke-width="2.5" fill="none" d="M600 310 H640 L652 298 L670 322 L688 298 L706 322 L724 298 L742 322 L760 298 L778 322 L796 298 L814 322 L826 310 H870 V360 H600"/>
+  <text x="640" y="343" class="s">gets too hot to touch after a few hard stops</text>
+
+  <!-- TS1 on the resistor body -->
+  <rect class="dev" x="700" y="390" width="150" height="62" fill="#fff8e8"/>
+  <text x="710" y="408" class="title">TS1 (clamped to BR1)</text>
+  <text x="710" y="424" class="s">KSD301 120 °C NC,</text>
+  <text x="710" y="438" class="s">hose clamp + heat-sink paste</text>
+  <circle class="term" cx="740" cy="472" r="7"/><text x="716" y="476" class="t">A</text>
+  <circle class="term" cx="810" cy="472" r="7"/><text x="822" y="476" class="t">B</text>
+  <path stroke="#333" stroke-width="1.5" d="M740 452 V465 M810 452 V465"/>
+
+  <!-- TS1 low-voltage wires -->
+  <path class="w" stroke="#d11" d="M740 479 V560 H700 V620"/>
+  <path class="w" stroke="#d11" d="M810 479 V560 H1000 V620"/>
+  <rect class="box" x="600" y="620" width="200" height="64"/>
+  <text x="612" y="642" class="title">TS1 pair from block 5</text>
+  <text x="612" y="660" class="s">E-stop loop, 24 V</text>
+  <text x="612" y="674" class="s">(see stop_reset)</text>
+  <rect class="box" x="900" y="620" width="200" height="64"/>
+  <text x="912" y="642" class="title">TS1 pair to block 7 (K2 A1)</text>
+  <text x="912" y="660" class="s">E-stop loop, 24 V</text>
+  <text x="912" y="674" class="s">(see stop_reset)</text>
+  <text x="820" y="545" class="s">200 °C wire near TS1</text>
+  <text x="712" y="596" class="s">twist the TS1 pair together</text>
+
+  <!-- Notes -->
+  <rect class="box" x="980" y="80" width="200" height="300"/>
+  <text x="992" y="102" class="title">Notes</text>
+  <text x="992" y="126" class="t">Only P+ and PB.</text>
+  <text x="992" y="142" class="t">Never P−: that</text>
+  <text x="992" y="158" class="t">shorts the DC bus.</text>
+  <text x="992" y="186" class="t">One 100 Ω resistor.</text>
+  <text x="992" y="202" class="t">Never two in parallel</text>
+  <text x="992" y="218" class="t">(50 Ω is below the</text>
+  <text x="992" y="234" class="t">drive's 75 Ω minimum).</text>
+  <text x="992" y="262" class="t">Keep the orange leads</text>
+  <text x="992" y="278" class="t">apart from the red</text>
+  <text x="992" y="294" class="t">TS1 wires.</text>
+  <text x="992" y="322" class="t">Drive off: wait until</text>
+  <text x="992" y="338" class="t">the charge light is out</text>
+  <text x="992" y="354" class="t">before touching P+/PB.</text>
+
+  <!-- Legend -->
+  <path class="w" stroke="#e07000" d="M30 640 H70"/><text x="80" y="644" class="t">DC bus power (high voltage)</text>
+  <path class="w" stroke="#d11" d="M30 670 H70"/><text x="80" y="674" class="t">24 V E-stop loop</text>
+  <text x="30" y="710" class="s">Settings: P1.10 braking duty 100 % (factory). If the drive trips on overvoltage when stopping, lengthen the deceleration time P0.13.</text>
+</svg>

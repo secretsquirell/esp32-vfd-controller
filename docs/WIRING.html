@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiring: ESP32 controller to the GK3000 drive</title>
+<style>
+:root { color-scheme: light dark; --fg:#1f2328; --bg:#fff; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --bg:#0d1117; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#4493f8; } }
+body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+       color: var(--fg); background: var(--bg); max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+h1, h2 { border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h1, h2, h3 { margin-top: 1.6em; line-height: 1.25; }
+a { color: var(--link); }
+code { font: 85% ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: .15em .35em; border-radius: 4px; }
+pre { background: var(--code); padding: 14px; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 1em 0; }
+th, td { border: 1px solid var(--line); padding: 6px 12px; vertical-align: top; }
+th { background: var(--code); text-align: left; }
+tr:nth-child(even) td { background: color-mix(in srgb, var(--code) 60%, transparent); }
+img { max-width: 100%; background: #fff; }
+@media print {
+  :root { --fg:#000; --bg:#fff; --muted:#444; --line:#999; --code:#f2f2f2; --link:#0645ad; }
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  table { display: table; width: 100%; font-size: 9pt; }
+  pre { white-space: pre-wrap; word-break: break-all; overflow: visible; }
+  tr, img, pre { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+@page { size: letter; margin: 15mm 14mm; }
+blockquote { color: var(--muted); border-left: 4px solid var(--line); margin: 0; padding: 0 1em; }
+</style>
+</head>
+<body>
+<!-- Generated from WIRING.md by tools/md2html.py. Edit the .md file, then run: make docs -->
+<h1 id="wiring-esp32-controller-to-the-gk3000-drive">Wiring: ESP32 controller to the GK3000 drive</h1>
+<p><img alt="Wiring diagram" src="wiring.svg" /></p>
+<p>(PNG copy: <a href="wiring.png"><code>wiring.png</code></a>.) Wire colours are suggestions. Check every terminal name against the
+labels on your parts before you power up, and have an electrician check the mains wiring.</p>
+<p>Parts named here (U1, U2, PS1 …) match the <a href="BOM.xlsx">bill of materials</a>.</p>
+<h2 id="layout">Layout</h2>
+<p><img alt="Physical layout: control box beside the drive" src="layout.svg" /></p>
+<p>(PNG copy: <a href="layout.png"><code>layout.png</code></a>.) The control box on the wall behind the mill holds two DIN rails: Q2, the
+120 V terminals, the ground bar and terminal blocks 1–7 on one, the electronics on the other. Only 120 V and
+low-voltage wiring enter it. The drive mounts beside it (it needs open air for its fan) and is fed with 240 V from
+the main panel through Q1, a fused pull-out disconnect on the wall (its fuses, F1, protect the drive). The motor and braking resistor connect only to the
+drive. The E-stop, reset button and fault lamp are in a pendant box on the mill, wired back to the control box.</p>
+<h2 id="1-esp32-to-the-rs-485-converter-inside-the-panel">1. ESP32 to the RS-485 converter (inside the panel)</h2>
+<p>Use Dupont jumpers or short 22–24 AWG wires. U1 sits on the X1 DIN carrier, so every ESP32 pin has a screw terminal.</p>
+<table>
+<thead>
+<tr>
+<th>From (U1 ESP32-S3 / X1 carrier)</th>
+<th>To (U2 Waveshare TTL TO RS485 (B))</th>
+<th>Suggested colour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3V3</td>
+<td>VCC</td>
+<td>red</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>black</td>
+</tr>
+<tr>
+<td>GPIO17 (TX)</td>
+<td><strong>RXD</strong></td>
+<td>purple</td>
+</tr>
+<tr>
+<td>GPIO18 (RX)</td>
+<td><strong>TXD</strong></td>
+<td>orange</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>TX goes to RXD:</strong> Waveshare names the converter's terminals from its own side (RXD = data into the converter,
+  TXD = data out of it). Checked on the bench: GPIO17 → TXD gave no communication.</li>
+<li>U2's LEDs: <strong>RXD</strong> blinks when a request from the ESP32 goes out (every 3 s while the drive is offline), <strong>TXD</strong>
+  blinks right after it when the drive answers. With the drive switched off, TXD can stay lit: the bus is floating.</li>
+<li>Set U2's 120 Ω DIP switch <strong>ON</strong> (slide toward the ON marking; it terminates this end of the bus).</li>
+<li>U2 switches between sending and receiving by itself, so there is no direction (DE) wire.</li>
+<li>If the drive never answers, swap the pin numbers in <code>config.h</code> (<code>RS485_TX_PIN 18</code>, <code>RS485_RX_PIN 17</code>) rather than the wires. A swap can't damage anything.</li>
+<li>While the drive isn't answering, the controller's log shows the raw bytes every 10 s
+  (<code>Modbus: sent … | got N byte(s): …</code>): 0 bytes means nothing reached GPIO18.</li>
+<li>Backup converter (WukongTech, BOM row U2 alt): same four connections, following its own terminal labels.</li>
+</ul>
+<h2 id="2-rs-485-cable-converter-to-drive-cat5e-stp">2. RS-485 cable: converter to drive (Cat5e STP)</h2>
+<table>
+<thead>
+<tr>
+<th>U2 terminal</th>
+<th>Cat5e conductor</th>
+<th>Drive terminal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A+</td>
+<td>blue</td>
+<td><strong>485+</strong></td>
+</tr>
+<tr>
+<td>B−</td>
+<td>blue/white</td>
+<td><strong>485−</strong></td>
+</tr>
+<tr>
+<td>SGND</td>
+<td>brown <strong>and</strong> brown/white (twisted together, twin ferrule)</td>
+<td><strong>GND</strong> (the drive's signal ground, next to +10V; not COM)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>drain wire</td>
+<td>PE bar in the <strong>controller</strong> panel only; cut back and tape at the drive end</td>
+</tr>
+<tr>
+<td>—</td>
+<td>orange and green pairs</td>
+<td>unused: cut back and tape at both ends</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>R2 (120 Ω), optional:</strong> across the drive's 485+ and 485− terminals, to terminate the far end of the bus. A short cable at 9600 baud usually works without it; fit it if the app shows comm errors, unless your drive has a termination jumper (check the manual).</li>
+<li>Ferrule every solid Cat5e conductor before it goes into a screw terminal.</li>
+<li>Keep this cable away from the motor cable; cross it at right angles if they must meet.</li>
+<li>If the drive reads garbage or never answers after checking the TX/RX swap above, swap A+ and B− at one end (some makers label them the opposite way).</li>
+</ul>
+<h2 id="3-power-for-the-controller-120-v-circuit">3. Power for the controller (120 V circuit)</h2>
+<p><img alt="Power wiring: breakers, terminal blocks and ground bar" src="power.svg" /></p>
+<p>(PNG copy: <a href="power.png"><code>power.png</code></a>.) The same diagram shows the 240 V drive feed (section 6), which never enters the control box.</p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>120 V hot</td>
+<td>Q2 (1-pole 4 A breaker) → terminal T1 → PS1 <strong>L</strong></td>
+</tr>
+<tr>
+<td>120 V neutral</td>
+<td>terminal T2 → PS1 <strong>N</strong></td>
+</tr>
+<tr>
+<td>120 V ground</td>
+<td>PS1 ⏚ and the panel PE bar</td>
+</tr>
+<tr>
+<td>PS1 <strong>+V</strong> (5 V)</td>
+<td>X1 carrier <strong>5V</strong></td>
+</tr>
+<tr>
+<td>PS1 <strong>−V</strong></td>
+<td>X1 carrier <strong>GND</strong></td>
+</tr>
+<tr>
+<td>T1 (120 V hot), T2 (neutral), PE</td>
+<td>PS2 <strong>L</strong>, <strong>N</strong>, <strong>⏚</strong> (12 V supply for the tablet)</td>
+</tr>
+<tr>
+<td>PS2 <strong>+V</strong> (12 V)</td>
+<td>X2 USB-C socket <strong>+</strong> (red, 18 AWG)</td>
+</tr>
+<tr>
+<td>PS2 <strong>−V</strong></td>
+<td>X2 USB-C socket <strong>−</strong> (black, 18 AWG)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Never plug the USB cable into the ESP32 while PS1 is on.</li>
+</ul>
+<p><strong>Tablet charging (PS2, X2).</strong> A USB-C fast-charge socket (X2) in the bottom wall of the control box powers the tablet
+through a USB-C to USB-C cable run to the mill. The ESP32's USB-C ports can't do it: they only take power in (they
+are wired as a USB device, with a diode stopping power flowing back out), and PS1's 2.4 A is about what a tablet
+alone draws while charging. So the socket has its own 12 V supply, PS2, fed from the same T1/T2/PE as PS1:
+- Mount X2 in the bottom wall beside G1 (not the door), with its cover. Seal it like a cable gland. PS2 goes on rail 2
+  or a short rail below it.
+- PS2's 12 V goes only to X2. Don't connect its −V to PS1's −V or the ESP32.
+- X2 negotiates the voltage with the tablet (USB Power Delivery) and charges it at up to about 30 W.
+- Leave the tablet's cable slack where the arm moves, and keep it away from the motor cable.
+- Both supplies together draw well under 1 A at 120 V, so Q2 (4 A) stays as it is.</p>
+<h2 id="4-oled-display">4. OLED display</h2>
+<table>
+<thead>
+<tr>
+<th>U1 / X1</th>
+<th>DS1 Hosyond SSD1306</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3V3</td>
+<td>VCC</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>GPIO8</td>
+<td>SDA</td>
+</tr>
+<tr>
+<td>GPIO9</td>
+<td>SCL</td>
+</tr>
+</tbody>
+</table>
+<p>Male end of each Dupont jumper into the carrier's screw terminal, female end onto the OLED pins.</p>
+<h2 id="5-e-stop-reset-and-fault-lamp-pendant-box-on-the-mill">5. E-stop, reset and fault lamp (pendant box on the mill)</h2>
+<p><img alt="E-stop, reset and fault lamp wiring" src="stop_reset.svg" /></p>
+<p>(PNG copy: <a href="stop_reset.png"><code>stop_reset.png</code></a>.) The E-stop (S0), the reset button (S1) and the fault lamp (H1) sit in
+your pendant box on the mill, within reach. Everything here is 24 V, powered by the drive's own <strong>+24V</strong> terminal;
+don't connect any of it to 120 V, 240 V or the ESP32. One cable runs from the pendant to terminal blocks 1–7 in the
+control box, where relay K2 sits; a second cable runs from those blocks to the drive's control terminals.</p>
+<h3 id="why-theres-a-relay-k2">Why there's a relay (K2)</h3>
+<p>X4 is set as the drive's <strong>normally open</strong> external-fault input: X4 has to <em>close</em> to COM to trip the drive
+(P3.03 = 11 on the GK3000 with motor data in P8; on the older single-phase layout P4.03 = 18, the only external-fault
+input it has). The E-stop and the resistor thermal switch are <strong>normally closed</strong>, and a stop circuit should trip
+if a wire breaks (the pendant cable is the one most likely to get damaged). So the NC loop powers a small 24 V relay,
+and the relay's normally-closed contact drives X4:</p>
+<ul>
+<li><strong>Normal running:</strong> loop closed → K2 energised → K2 contact 11–12 open → X4 open → the drive runs.</li>
+<li><strong>E-stop pressed, the resistor over 120 °C, or a broken wire:</strong> K2 drops out → 11–12 close → X4 connected to COM →
+  external fault: the drive switches off its output and the motor coasts to a stop.</li>
+</ul>
+<h3 id="parts-and-their-terminals">Parts and their terminals</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where</th>
+<th>Terminals used</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S0 Eaton C22-PVT60P-K02 E-stop</td>
+<td>pendant</td>
+<td><strong>11–12</strong>, <strong>21–22</strong> (both NC)</td>
+<td>Jumper 12 to 21 so both contacts are in series. Twist the red head to release</td>
+</tr>
+<tr>
+<td>S1 DKARDU LA38-11DN green button</td>
+<td>pendant</td>
+<td><strong>NO</strong> contact, usually <strong>3–4</strong></td>
+<td>Check with a meter: NO reads open until pressed</td>
+</tr>
+<tr>
+<td>H1 22 mm LED pilot light, <strong>24 V</strong></td>
+<td>pendant</td>
+<td>two screw terminals</td>
+<td>Red. Must be a 24 V lamp, not 120 V</td>
+</tr>
+<tr>
+<td>Blocks 1–7</td>
+<td>control box, rail 1</td>
+<td></td>
+<td>From the DIN terminal kit</td>
+</tr>
+<tr>
+<td>K2 24 V slim relay on DIN socket</td>
+<td>control box, rail 2</td>
+<td>coil <strong>A1</strong>, <strong>A2</strong>; contact <strong>11</strong> (common), <strong>12</strong> (NC)</td>
+<td>Its yellow LED is lit while the loop is closed</td>
+</tr>
+<tr>
+<td>TS1 KSD301 120 °C NC</td>
+<td>on the braking resistor</td>
+<td>two 6.3 mm tabs (A, B)</td>
+<td>No polarity</td>
+</tr>
+<tr>
+<td>Drive control terminals</td>
+<td>drive</td>
+<td><strong>+24V</strong> (may be marked <strong>P24</strong>), <strong>COM</strong>, <strong>X3</strong>, <strong>X4</strong>, <strong>TA</strong>, <strong>TB</strong></td>
+<td>All COM terminals are linked inside the drive. Keep the factory jumper between <strong>OP</strong> and +24V/P24: the X inputs need it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="terminal-blocks-in-the-control-box">Terminal blocks in the control box</h3>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Signal</th>
+<th>Drive cable</th>
+<th>Pendant cable</th>
+<th>Inside the box</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>+24V</td>
+<td>drive <strong>+24V</strong></td>
+<td>S0 <strong>11</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>X3 (reset)</td>
+<td>drive <strong>X3</strong></td>
+<td>S1 <strong>4</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>COM</td>
+<td>drive <strong>COM</strong></td>
+<td>S1 <strong>3</strong>, jumpered to one H1 terminal in the pendant</td>
+<td>K2 <strong>A2</strong> and K2 <strong>12</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Lamp</td>
+<td>drive <strong>TB</strong> (TC on the older drive)</td>
+<td>H1 (other terminal)</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>E-stop out</td>
+<td></td>
+<td>S0 <strong>22</strong></td>
+<td>TS1 tab <strong>A</strong> (TS1 pair)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>X4</td>
+<td>drive <strong>X4</strong></td>
+<td></td>
+<td>K2 <strong>11</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td>TS1 return</td>
+<td></td>
+<td></td>
+<td>TS1 tab <strong>B</strong> (TS1 pair), K2 <strong>A1</strong></td>
+</tr>
+</tbody>
+</table>
+<p>At the drive, jumper <strong>TA</strong> to <strong>+24V</strong>: the fault relay then closes TA–TB on a fault and lights H1. On this drive
+<strong>TA–TB is the normally open contact and TA–TC normally closed</strong> (manual table 3-3), so the lamp wire goes on <strong>TB</strong>:
+on TC, H1 is lit all the time and goes out on a fault. (The first drive was the other way round.)</p>
+<p><strong>Cables:</strong> the drive cable and the pendant cable each use 5 conductors of an 18 AWG stranded 8-conductor cable; label
+both ends and keep the spare cores. Fit a cable gland and strain relief at the pendant, and run the pendant cable where
+the table, saddle and knee can't catch it. <strong>TS1 pair:</strong> 200 °C silicone or PTFE wire, or fibreglass sleeving over
+ordinary wire, for the last 30 cm or so at the thermal switch, with insulated high-temperature 6.3 mm spade terminals.
+Keep it away from the motor cable and the resistor power leads.</p>
+<h3 id="drive-settings">Drive settings</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Set to</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P3.03 (X4)</td>
+<td><strong>11</strong></td>
+<td>External fault, normally open (factory 12). <strong>0</strong> until K2 is fitted</td>
+</tr>
+<tr>
+<td>P3.02 (X3)</td>
+<td><strong>9</strong></td>
+<td>Fault reset (factory value)</td>
+</tr>
+<tr>
+<td>P4.02 (relay TA/TB/TC)</td>
+<td><strong>2</strong></td>
+<td>Fault output, lights H1 (factory value)</td>
+</tr>
+</tbody>
+</table>
+<p>These are for the GK3000 with motor data in P8 (<a href="DRIVE_SETTINGS.html">DRIVE_SETTINGS.md</a>). The older single-phase layout
+uses P4.03 = 18, P4.02 = 17 and P4.12 = 15 (<a href="DRIVE_SETTINGS_GK3000_SP.html">DRIVE_SETTINGS_GK3000_SP.md</a>).</p>
+<h3 id="test-before-running-the-motor-drive-powered-motor-disconnected">Test before running the motor (drive powered, motor disconnected)</h3>
+<ol>
+<li>K2's yellow LED is on, the drive shows no fault and H1 is off.</li>
+<li>Press the E-stop: K2's LED goes out, the drive shows an external fault (E-13) and H1 lights. The app shows the fault behind the warning icon.</li>
+<li>Release the E-stop and press S1: the fault clears and H1 goes out. Try again with FAULT RESET in the app.</li>
+<li>Hold S1 with the E-stop still pressed: the fault must <strong>not</strong> clear.</li>
+<li>Pull the spade off TS1: the drive trips. Refit it and reset.</li>
+<li>Unplug the pendant cable at block 1 or 5 (or disconnect one core): the drive trips.</li>
+</ol>
+<p>If the drive shows an external fault every time it powers up, K2 is pulling in a moment after the drive reads its
+inputs. Reset it once after power-up, from the app or S1.</p>
+<p><strong>Limits:</strong> this stop is done by the drive's electronics, not by removing power. If K2's contact ever failed open,
+the E-stop would stop working without warning, so test it (step 2) every time you start a session on the mill.</p>
+<h2 id="6-drive-power-motor-and-braking-resistors">6. Drive power, motor and braking resistors</h2>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Cable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>240 V hot 1, hot 2 (2-pole 20 A breaker in the main panel)</td>
+<td>Q1 fused disconnect beside the drive (F1, 2 × 20 A) → drive <strong>R</strong> and <strong>T</strong> (S left empty; <strong>L1</strong> and <strong>N</strong> on the older drive)</td>
+<td>12 AWG for a 20 A circuit</td>
+</tr>
+<tr>
+<td>240 V ground</td>
+<td>Q1 ground lug (grounds Q1's metal box) → continues to <strong>GB1</strong></td>
+<td>same</td>
+</tr>
+<tr>
+<td><strong>GB1</strong> ground point (beside the drive)</td>
+<td>one short <strong>12 AWG</strong> pigtail → drive <strong>E</strong> (earth; ⏚/PE on the older drive)</td>
+<td>12 AWG green</td>
+</tr>
+<tr>
+<td>240 V neutral (white), if the cable has one</td>
+<td><strong>Not connected</strong> to the drive: land it on Q1's neutral lug if it has one, or cap it at both ends. Never join it to ground</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Drive <strong>U, V, W</strong></td>
+<td>Bridgeport motor leads T1, T2, T3</td>
+<td>Lapp VFD cable (shield to ground at the drive end) or the SOOW alternative</td>
+</tr>
+<tr>
+<td><strong>GB1</strong></td>
+<td>Motor frame ground (the cable's green conductor), the cable shield (short pigtail), and BR1's case ground</td>
+<td>same cable / 14 AWG green</td>
+</tr>
+<tr>
+<td>Drive <strong>P+</strong> and <strong>PB</strong></td>
+<td>BR1, one 100 Ω 300 W braking resistor</td>
+<td>1000 V-rated, heat-resistant leads</td>
+</tr>
+</tbody>
+</table>
+<p>The replacement 2S0022G (nameplate: input AC 1PH 220V) has the three-phase-style strip <strong>R S T</strong>: the two 240 V hots
+go on <strong>R</strong> and <strong>T</strong>, and <strong>S</strong> stays empty. (The first drive marked the same two inputs <strong>L1</strong> and <strong>N</strong>, as it was
+built for 220 V line-to-neutral supplies.) On a US 240 V circuit there is no neutral: <strong>both</strong> input terminals take a
+hot leg, and the supply's white neutral (if the circuit has one) is not connected to the drive. If the drive trips
+with E-19 (input phase loss) at power-up, set PA.12 = 10. A 12/2-with-ground cable is all the drive needs; if
+its white conductor is used as the second hot, mark it with black or red tape at both ends.</p>
+<p><strong>GFCI breakers.</strong> A drive leaks a few milliamps to ground at its switching frequency (through its filter and the
+motor cable), which trips a GFCI breaker (5 mA) as the motor starts; the manual warns the leakage can exceed 3.5 mA.
+On this mill a GFCI breaker tripped every start until the carrier frequency was lowered to 0.5 kHz (P0.10); at 1.0 kHz it still tripped, so 0.5 kHz has little margin. Use the
+highest P0.10 that doesn't trip (the manual recommends about 2 kHz or more for 60 Hz), and test at full speed, in
+reverse and under load. If it still trips, the fix is a GFCI breaker rated for high-frequency leakage (for example
+Square D's HF-rated GFCI), or a standard 2-pole breaker where the local code and inspector allow it. Without
+ground-fault protection, the drive, motor frame and GB1 bonding is what protects people: check it.</p>
+<p><strong>Grounding (GB1).</strong> The drive's PE terminal is too small for every ground, so they meet at <strong>GB1</strong>, one ground point
+right beside the drive: a WAGO 221-415 5-port lever connector (takes 24–12 AWG), or a small screw-type ground bar
+bolted to the drive's mounting plate. On GB1:</p>
+<ol>
+<li>the panel ground, after Q1's ground lug (which grounds Q1's metal box);</li>
+<li>the motor's ground conductor, so the motor frame is grounded back through the drive to the panel;</li>
+<li>the motor-cable shield, with as short a pigtail as possible (better: clamp it under a metal gland at the drive);</li>
+<li>BR1's case ground, from its mounting screw or plate;</li>
+<li>one short <strong>12 AWG</strong> pigtail to the drive's PE terminal (never smaller than the largest ground on GB1).</li>
+</ol>
+<p>Keep the motor ground's path short and direct: the drive's high-frequency currents return through it. On a ground bar,
+one wire per screw unless the bar is rated for two.</p>
+<p><img alt="Braking resistor wiring" src="braking.png" /></p>
+<p><strong>Braking resistor.</strong> BR1 is a single 100 Ω 300 W resistor: above the drive's 75 Ω minimum, and enough for this mill's
+short spindle stops (peak about 1.4 kW while braking, a few hundred joules per stop). <strong>Never</strong> put two of them in
+parallel (50 Ω is below the minimum). It gets too hot to touch after a few hard stops: bolt it to a metal plate or the
+outside of the enclosure with an air gap and a guard, with TS1 clamped to its body (below). If the drive trips on overvoltage
+when stopping, lengthen the deceleration time (P0.13) first.</p>
+<p><strong>Fitting TS1.</strong> The resistor has no mounting point for TS1, and its body must not be drilled (the element runs
+inside it). Clamp TS1 to the middle of the body, the hottest part:</p>
+<ol>
+<li>Measure the distance around the resistor body at its middle, and get a stainless worm-drive hose clamp that fits
+   (SAE size 40, 2–3 in / 52–76 mm diameter, suits about 16–24 cm around; size 48 for larger).</li>
+<li>Put a thin smear of heat-sink paste rated well above TS1's 120 °C (e.g. MG Chemicals 8616, to 165 °C) on TS1's
+   flat metal face.</li>
+<li>Hold the face against the middle of the body and tighten the clamp over TS1 (through its flange holes if it has
+   them) until it is firm, not crushed. If the clamp has to pass under the resistor's base, fit it before bolting
+   the resistor down.</li>
+<li>Lead TS1's wires away from the hot body; use 200 °C wire or fibreglass sleeving where they touch it.</li>
+<li>After the first few hard stops, check the clamp hasn't loosened (it can relax as the resistor heats and cools).</li>
+</ol>
+<p>If clamping is impossible, the alternatives are a hole drilled through the resistor's mounting foot (never the body)
+with TS1's flange screwed to it, or high-temperature epoxy (e.g. JB Weld original), which is permanent.</p>
+<ul>
+<li><strong>Never</strong> connect a braking resistor to P−.</li>
+<li>Bypass the mill's forward/reverse drum switch (or lock it in one position) and use the app's FORWARD / REVERSE.
+  Never switch anything between the drive and the motor while the drive is running.</li>
+<li>Q1, the pull-out disconnect beside the drive, is the only way to remove power from the drive near the mill: pull it
+  and lock it off before any work on the drive or motor. The 240 V never goes through the control box.</li>
+<li><strong>Input fuses (F1).</strong> Q1 holds two fast-acting, current-limiting Class RK1 fuses, 20 A, 250 V (Bussmann KTN-R-20,
+  Littelfuse KLNR020 or Mersen A2K20R). On a short inside the drive they open within a fraction of a cycle and limit
+  the energy, which the panel breaker (about a cycle or more, full fault current) cannot. Don't substitute
+  time-delay fuses (KTS-R, FRN-R, "dual element"): they protect wiring but are too slow for the drive. The drive's
+  own current limit and overload settings (motor rated current P8.03, overload protection PA.00/PA.01) protect the motor; nothing goes between the drive and the
+  motor. A blown F1 fuse means a fault inside the drive or its supply: find it before fitting new fuses.</li>
+<li>Q1's fuse holder takes 9/16" × 2" cartridge fuses (the 0–30 A size). Keep two spares with the drive. The 20 A
+  size suits the 3 HP GK3000-2S0022 (10 A output, about 15 A input at full load) on a 20 A circuit. A larger drive
+  needs fuses, breaker and wire sized from its own manual.</li>
+</ul>
+<h2 id="7-fault-lamp">7. Fault lamp</h2>
+<p>H1 sits in the pendant and runs on the drive's 24 V: drive <strong>+24V</strong> → jumper to <strong>TA</strong> → relay contact that closes on
+fault (<strong>TB</strong>, the normally open contact on this drive) → block 4 → H1 → block 3 (COM). The relay is the fault output from the factory (P4.02 = 2). See
+section 5.</p>
+<h2 id="8-drive-settings-for-modbus-control">8. Drive settings for Modbus control</h2>
+<p>For the GK3000 with motor data in P8 and communications in PC (SN 9000 series manual):</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9600 bps</td>
+<td>PC.00</td>
+<td>5 (factory value)</td>
+</tr>
+<tr>
+<td>8-N-2</td>
+<td>PC.01</td>
+<td>0 (factory value)</td>
+</tr>
+<tr>
+<td>Slave address 1</td>
+<td><strong>PC.02</strong></td>
+<td><strong>1</strong> (factory 0 is broadcast and never answers)</td>
+</tr>
+<tr>
+<td>Standard Modbus</td>
+<td><strong>PC.05</strong></td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>Comms timeout 1.0 s</td>
+<td>PC.04</td>
+<td>1.0, set last once the controller is talking (with no controller polling, the drive trips E-15)</td>
+</tr>
+<tr>
+<td>Frequency source: RS-485</td>
+<td>P0.01</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Command source: communication</td>
+<td>P0.03</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Max frequency and upper limit 60 Hz</td>
+<td>P0.05, P0.06</td>
+<td>60.00</td>
+</tr>
+</tbody>
+</table>
+<p>The full list, in keypad order, is in <a href="DRIVE_SETTINGS.html">DRIVE_SETTINGS.md</a>. The controller must use the
+<code>gk3000_standard</code> drive file (app: gear → <strong>Drive file</strong>), which sets 9600 baud, 8-N-2 and address 1. The older
+single-phase layout (P3.09 = 133 etc.) is in <a href="DRIVE_SETTINGS_GK3000_SP.html">DRIVE_SETTINGS_GK3000_SP.md</a> with the
+<code>gk3000_sp</code> drive file.</p>
+<h2 id="9-wiring-checks-before-the-drive-is-connected">9. Wiring checks before the drive is connected</h2>
+<p>These need only a multimeter (and, for step 3, a 24 V DC adapter of 100 mA or more), and can be done before the drive
+arrives. Keep the 240 V feed off with Q1 pulled, and insulate the free ends of the drive-side conductors so they can't
+touch anything.</p>
+<ol>
+<li><strong>Everything unpowered:</strong>
+   - Ground: under 1 Ω from the PE bar to GB1, the drive's PE lead, the motor frame, BR1's case, the 120 V ground
+     and the control box.
+   - 120 V side: hot–neutral and hot–ground must not read a short (through PS1 expect hundreds of Ω or more, not 0).
+   - PS1 output: +V to −V not 0 Ω.
+   - BR1: its rated resistance across its two leads (100 Ω).
+   - Motor and cable: insulation test, <a href="MOTOR_INSULATION_TEST.html">MOTOR_INSULATION_TEST.md</a>.</li>
+<li><strong>Pendant and E-stop loop</strong>, measured at the control-box blocks with the drive cable's far end free:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Normal</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block 1 to block 5</td>
+<td>closed</td>
+<td>press the E-stop → open</td>
+</tr>
+<tr>
+<td>Block 5 to block 7 (through TS1)</td>
+<td>closed</td>
+<td>pull a TS1 spade → open</td>
+</tr>
+<tr>
+<td>Block 2 to block 3</td>
+<td>open</td>
+<td>press S1 → closed</td>
+</tr>
+<tr>
+<td>Block 6 to block 3 (K2 11–12, relay off)</td>
+<td>closed</td>
+<td></td>
+</tr>
+<tr>
+<td>Block 3 to K2 A2</td>
+<td>closed</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Flex the pendant cable while watching the E-stop reading: it must not flicker.
+3. <strong>Relay and lamp, powered.</strong> A 24 V DC adapter stands in for the drive's +24V, so the loop is fed exactly as the
+   drive will feed it: <strong>+ on block 1, − on block 3</strong> (+ → S0 → block 5 → TS1 → block 7 → K2 A1, A2 → block 3 → −).
+   Slip the adapter's leads in beside the existing wires; don't use PS1 (5 V won't pull K2 in).
+   - K2's LED lights and block 6 to block 3 reads open.
+   - Press the E-stop: K2 drops out and block 6 to block 3 reads closed. The same when a TS1 spade is pulled.
+   - If K2 doesn't pull in, check the polarity first: A1 must be +.
+   - Move + to <strong>block 4</strong> (− stays on block 3): H1 lights.
+4. <strong>Controller on 120 V:</strong> 5.0–5.2 V at the carrier's 5V/GND, and the OLED shows the hotspot. Flash the firmware and
+   do the first-connection setup now; the OLED shows <code>DRIVE OFFLINE</code> until the drive is connected.
+5. <strong>RS-485 cable</strong>, converter unpowered: short 485+ to 485− at the drive end and the converter end reads a few Ω;
+   remove the short and it reads open.</p>
+<h2 id="10-first-power-up-checks">10. First power-up checks</h2>
+<ol>
+<li>Drive powered, motor disconnected or uncoupled. Controller powered: the OLED shows <code>WiFi HOTSPOT</code>, the SSID and <code>192.168.50.1</code>
+   (or <code>WiFi CONNECTED</code> / <code>HOTSPOT + NETWORK</code> and its addresses if it has been set to join your network).</li>
+<li>Join <code>VFD-Control</code> on the tablet, open the app. The OLED's bottom lines should change from <code>DRIVE OFFLINE</code> to <code>STOPPED</code>.
+   Still offline: check the drive file (gk3000_standard) and PC.02 / PC.05 against section 8, swap TX/RX in <code>config.h</code>,
+   then A+/B−.</li>
+<li>Press and release the E-stop (K2 fitted, P3.03 = 11): the drive shows E-13. Reset it from the app or S1.</li>
+<li>Reconnect the motor. Run FORWARD at 5 Hz, check rotation, STOP. Then REVERSE, then raise the speed in steps.</li>
+<li>Unplug the tablet's WiFi while running at low speed: the drive must stop within about 2 seconds.</li>
+</ol>
+</body></html>

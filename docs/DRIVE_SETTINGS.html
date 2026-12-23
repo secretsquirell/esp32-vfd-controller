@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GK3000 drive settings – Bridgeport mill, ESP32 Modbus control</title>
+<style>
+:root { color-scheme: light dark; --fg:#1f2328; --bg:#fff; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --bg:#0d1117; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#4493f8; } }
+body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+       color: var(--fg); background: var(--bg); max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+h1, h2 { border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h1, h2, h3 { margin-top: 1.6em; line-height: 1.25; }
+a { color: var(--link); }
+code { font: 85% ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: .15em .35em; border-radius: 4px; }
+pre { background: var(--code); padding: 14px; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 1em 0; }
+th, td { border: 1px solid var(--line); padding: 6px 12px; vertical-align: top; }
+th { background: var(--code); text-align: left; }
+tr:nth-child(even) td { background: color-mix(in srgb, var(--code) 60%, transparent); }
+img { max-width: 100%; background: #fff; }
+@media print {
+  :root { --fg:#000; --bg:#fff; --muted:#444; --line:#999; --code:#f2f2f2; --link:#0645ad; }
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  table { display: table; width: 100%; font-size: 9pt; }
+  pre { white-space: pre-wrap; word-break: break-all; overflow: visible; }
+  tr, img, pre { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+@page { size: letter; margin: 15mm 14mm; }
+blockquote { color: var(--muted); border-left: 4px solid var(--line); margin: 0; padding: 0 1em; }
+</style>
+</head>
+<body>
+<!-- Generated from DRIVE_SETTINGS.md by tools/md2html.py. Edit the .md file, then run: make docs -->
+<h1 id="gk3000-drive-settings-bridgeport-mill-esp32-modbus-control">GK3000 drive settings – Bridgeport mill, ESP32 Modbus control</h1>
+<p>For an <strong>ATO GK3000-2S0022G</strong> (2.2 kW, single-phase 220 V in, three-phase 0–220 V out) whose nameplate serial number
+starts with <strong>9000</strong>, and whose keypad has the motor data in group <strong>P8</strong> and communications in group <strong>PC</strong>. That is
+the ATO <em>GK3000 User Manual</em> for the SN 9000 series, from ATO:
+<a href="https://www.ato.com/Content/doc/gk3000-variable-frequency-drive-user-manual.pdf">https://www.ato.com/Content/doc/gk3000-variable-frequency-drive-user-manual.pdf</a> (check that its parameter groups match your keypad). Page numbers below are the manual's.</p>
+<p>The controller must use the <strong><code>gk3000_standard</code></strong> drive file: app gear menu → <strong>Drive file</strong>, or web page <strong>Setup →
+Drive</strong>. (It's the starting choice on a freshly erased controller.) An older drive whose keypad has PA as the motor
+group and P3 as communications uses <a href="DRIVE_SETTINGS_GK3000_SP.html">DRIVE_SETTINGS_GK3000_SP.md</a> instead.</p>
+<p>Enter the settings <strong>in the order below</strong>. Leave the command source on the keypad (P0.03 = 0, the factory value)
+until the autotune is done, and set the communications last. Values marked <strong>nameplate</strong> come from the motor's plate
+(this mill: 2 HP, 230 V, 5.6 A, 60 Hz, 1710 rpm, 4 poles).</p>
+<h2 id="using-the-keypad">Using the keypad</h2>
+<p>The manual's figure 4-8 (p.48) shows the key presses. In short: with the drive stopped, <strong>PRG</strong> opens the groups;
+<strong>▲ / ▼</strong> pick the group and <strong>ENTER</strong> opens it; <strong>▲ / ▼</strong> pick the code and <strong>ENTER</strong> shows its value; the flashing
+digit changes with <strong>▲ / ▼</strong> and <strong>»</strong> moves to the next digit; <strong>ENTER</strong> saves and <strong>PRG</strong> steps back. A value with
+no flashing digit can't be changed (read-only, or not while running).</p>
+<h2 id="1-factory-reset-optional">1. Factory reset (optional)</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Set to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pd.01</td>
+<td><strong>1</strong></td>
+<td>Restores the factory settings except the motor data (P8). Returns to 0 when done</td>
+</tr>
+<tr>
+<td>Pd.01</td>
+<td>2</td>
+<td>Clears the fault records and run-time counters only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-motor-data-group-p8-p159">2. Motor data (group P8, p.159)</h2>
+<p>Enter P8.01 and P8.02 first: changing either resets the autotune results (P8.06–P8.10) to generic values.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Set to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P8.00 motor type</td>
+<td><strong>0</strong></td>
+<td>Asynchronous (induction) motor, the factory value</td>
+</tr>
+<tr>
+<td>P8.01 rated power</td>
+<td><strong>1.5</strong> kW</td>
+<td><strong>nameplate</strong>; 2 HP = 1.5 kW</td>
+</tr>
+<tr>
+<td>P8.02 rated voltage</td>
+<td><strong>230</strong></td>
+<td><strong>nameplate</strong>. Wire a 230/460 V Bridgeport motor for 230 V (low voltage)</td>
+</tr>
+<tr>
+<td>P8.03 rated current</td>
+<td><strong>5.60</strong></td>
+<td><strong>nameplate</strong> full-load amps at 230 V</td>
+</tr>
+<tr>
+<td>P8.04 rated frequency</td>
+<td><strong>60.00</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>P8.05 rated speed</td>
+<td><strong>1710</strong></td>
+<td><strong>nameplate</strong> rpm</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-autotune-p837-p162">3. Autotune (P8.37, p.162)</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Set to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P8.37</td>
+<td><strong>1</strong></td>
+<td>Static autotune. Press <strong>FWD</strong> on the keypad: the motor doesn't turn, the drive measures it and stops by itself. It finds P8.06–P8.08</td>
+</tr>
+</tbody>
+</table>
+<p>Motor connected, with the head's drum switch in a run position so the drive sees the motor; spindle stopped;
+P0.03 = 0 (keypad). An autotune fault shows as <strong>E-18</strong>: check the P8 values and the motor wiring.</p>
+<p>P8.37 = <strong>2</strong> is the complete autotune: it <strong>runs the motor</strong> to 80 % of rated speed and needs the motor uncoupled from
+its load. It isn't needed for V/F control.</p>
+<h2 id="4-control-speed-and-ramps-p0-p1-p2">4. Control, speed and ramps (P0, P1, P2)</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Set to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0.00 control mode</td>
+<td><strong>0</strong> (V/F)</td>
+<td>Start in V/F. 1 (sensorless vector, better low-speed torque) only after the autotune in step 3</td>
+</tr>
+<tr>
+<td><strong>P0.05 max frequency</strong></td>
+<td><strong>60.00</strong></td>
+<td>Factory value 50.00. The app and controller scale the speed to this</td>
+</tr>
+<tr>
+<td><strong>P0.06 upper limit</strong></td>
+<td><strong>60.00</strong></td>
+<td>Factory value 50.00</td>
+</tr>
+<tr>
+<td>P0.07 lower limit</td>
+<td>0.00</td>
+<td>Below ~20 Hz the motor's fan cools poorly: use back gear for heavy low-speed cuts</td>
+</tr>
+<tr>
+<td>P0.10 carrier frequency</td>
+<td><strong>0.5</strong> kHz on a GFCI breaker</td>
+<td>A GFCI breaker trips as the motor starts at the factory value: 0.5 kHz worked on this mill and 1.0 kHz still tripped it (the drive then shows E-11, undervoltage, because its supply was cut). Raise it in steps to the highest that doesn't trip; the manual recommends about 2 kHz or more for 60 Hz. On a standard breaker: <strong>4.0</strong> kHz (the manual gives no number for the factory value, only "model setting")</td>
+</tr>
+<tr>
+<td>P0.12 acceleration time</td>
+<td><strong>3.0</strong></td>
+<td>s. Lengthen if it trips on overcurrent when starting</td>
+</tr>
+<tr>
+<td>P0.13 deceleration time</td>
+<td><strong>3.0</strong></td>
+<td>s. Lengthen if it trips on overvoltage when stopping</td>
+</tr>
+<tr>
+<td>P0.14 ramp time unit</td>
+<td>1</td>
+<td>0.1 s steps (factory value). The app's Drive settings page assumes it</td>
+</tr>
+<tr>
+<td>P0.21 frequency resolution</td>
+<td>2</td>
+<td>0.01 Hz (factory value). The app assumes it</td>
+</tr>
+<tr>
+<td>P0.04 motor direction</td>
+<td>0</td>
+<td>Set 1 if FORWARD turns the spindle the wrong way (instead of swapping motor leads)</td>
+</tr>
+<tr>
+<td>P1.05 stop mode</td>
+<td>0</td>
+<td>Decelerate to stop. The app's COAST STOP still coasts</td>
+</tr>
+<tr>
+<td>P2.13 reverse control</td>
+<td>0</td>
+<td>Reverse allowed (factory value)</td>
+</tr>
+<tr>
+<td>P2.00 jog frequency</td>
+<td>5.00</td>
+<td>Speed of the app's JOG buttons (factory value)</td>
+</tr>
+<tr>
+<td>P2.01 / P2.02 jog accel / decel</td>
+<td><strong>2.0 / 2.0</strong></td>
+<td>s</td>
+</tr>
+<tr>
+<td>P5.01 torque boost</td>
+<td>factory</td>
+<td>V/F only. Raise a little if the motor is weak at low speed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-protection-and-braking-pa-p1-p2">5. Protection and braking (PA, P1, P2)</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Set to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PA.00 motor overload protection</td>
+<td>1</td>
+<td>On (factory value)</td>
+</tr>
+<tr>
+<td>PA.01 overload gain</td>
+<td>1.00</td>
+<td>Relative to P8.03, so it already matches this motor</td>
+</tr>
+<tr>
+<td>PA.09 automatic fault resets</td>
+<td><strong>0</strong></td>
+<td>Off (factory value)</td>
+</tr>
+<tr>
+<td>PA.55 power-dip ride-through</td>
+<td>0</td>
+<td>Off (factory value)</td>
+</tr>
+<tr>
+<td>P2.18 start protection</td>
+<td><strong>1</strong></td>
+<td>A run command present at power-up or fault reset is ignored until given again</td>
+</tr>
+<tr>
+<td>PA.13 output phase-loss check</td>
+<td>1</td>
+<td>On (factory value). Only a single-phase <em>motor</em> needs it off</td>
+</tr>
+<tr>
+<td>P1.10 braking duty</td>
+<td>100 %</td>
+<td>Factory value</td>
+</tr>
+<tr>
+<td>PA.03 overvoltage stall gain</td>
+<td>0</td>
+<td>Off (factory value): the braking resistor handles stopping</td>
+</tr>
+</tbody>
+</table>
+<p>The supply is single-phase. If the drive trips on input phase loss (<strong>E-19</strong>) at power-up, set <strong>PA.12 = 10</strong> (input
+phase-loss check off; the tens digit is a contactor check, keep it).</p>
+<p>Braking resistor: one 100 Ω 300 W (BR1) on <strong>P+</strong> and <strong>PB</strong>. If the drive trips on overvoltage (E-04 to E-06)
+while stopping, lengthen P0.13 first.</p>
+<h2 id="6-terminals-p3-p4">6. Terminals (P3, P4)</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Set to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P3.00 (X1)</td>
+<td><strong>0</strong></td>
+<td>Factory value 1 = forward run. Unused here: run commands come over RS-485</td>
+</tr>
+<tr>
+<td>P3.01 (X2)</td>
+<td><strong>0</strong></td>
+<td>Factory value 4 = forward jog. Unused</td>
+</tr>
+<tr>
+<td><strong>P3.02 (X3)</strong></td>
+<td><strong>9</strong></td>
+<td>Fault reset, for the S1 button (factory value)</td>
+</tr>
+<tr>
+<td><strong>P3.03 (X4)</strong></td>
+<td><strong>11</strong></td>
+<td>External fault, <strong>normally open</strong>, driven by relay K2. Factory value 12 (multi-speed). Leave at <strong>0</strong> until K2 is fitted (see below)</td>
+</tr>
+<tr>
+<td>P4.02 relay TA/TB/TC</td>
+<td>2</td>
+<td>Fault output (factory value), for the H1 lamp in the pendant (TA jumpered to +24V)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Relay K2:</strong> the E-stop and the resistor thermal switch are normally closed, so they power the 24 V relay K2 from
+the drive's own +24 V; K2's normally-closed contact closes X4 to COM when the E-stop is pressed, the resistor
+overheats or a wire breaks, and the drive trips with <strong>E-13</strong>. See <a href="WIRING.html">WIRING.md</a> section 5. This drive also
+has a normally-closed external-fault function (33), which could take the E-stop loop directly without K2; the
+wiring here keeps K2.</p>
+<p>With the temporary E-stop wiring (no K2), P3.03 = 11 would trip the drive (E-13) as soon as it powers up, because
+the E-stop's closed contact holds X4 on. Leave P3.03 = 0 until K2 is in; until then Q1 is the emergency stop.</p>
+<h2 id="7-communications-p0-pc-set-last-p209">7. Communications (P0, PC – set last, p.209)</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Set to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC.00 baud rate</td>
+<td>5</td>
+<td>9600 bps (factory value)</td>
+</tr>
+<tr>
+<td>PC.01 data format</td>
+<td>0</td>
+<td>8-N-2 (factory value). The drive file uses 8-N-2</td>
+</tr>
+<tr>
+<td><strong>PC.02 address</strong></td>
+<td><strong>1</strong></td>
+<td>Factory value <strong>0 is the broadcast address</strong>, which never answers</td>
+</tr>
+<tr>
+<td><strong>PC.05 Modbus protocol</strong></td>
+<td><strong>1</strong></td>
+<td>Standard Modbus. Factory value 0 is a non-standard variant</td>
+</tr>
+<tr>
+<td>PC.04 comms timeout</td>
+<td><strong>1.0</strong>, last</td>
+<td>s. The drive trips (E-15) if the controller goes silent this long. Factory value 0.0 = off. <strong>Leave it 0.0 until the controller is connected and the OLED shows <code>STOPPED</code></strong>: the timeout runs even with keypad control, so without a controller polling, the drive trips E-15</td>
+</tr>
+<tr>
+<td>PC.03 response delay</td>
+<td>2</td>
+<td>ms (factory value)</td>
+</tr>
+<tr>
+<td><strong>P0.01 frequency source</strong></td>
+<td><strong>9</strong></td>
+<td>485 communication</td>
+</tr>
+<tr>
+<td><strong>P0.03 command source</strong></td>
+<td><strong>2</strong></td>
+<td>Communication (the RUN LED blinks). After this the keypad FWD key no longer starts the motor; its STOP key still stops it (P7.01 = 1)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-checks-after-programming">8. Checks after programming</h2>
+<ol>
+<li>Controller on: the OLED changes from <code>DRIVE OFFLINE</code> to <code>STOPPED</code>, and the app's DC bus voltage matches the
+   keypad (about 300–340 V on a 220–240 V supply).
+   Still offline: check PC.02 = 1 and PC.05 = 1, swap TX/RX (<code>config.h</code>), then A/B on the drive's <strong>485+ / 485−</strong>.</li>
+<li>FORWARD at 5 Hz: check the spindle direction in high range. If wrong, set P0.04 = 1.</li>
+<li>REVERSE at 5 Hz.</li>
+<li>Up to 60 Hz and STOP: no overvoltage trip (proves the braking resistor).</li>
+<li>E-stop while running (with K2 fitted and P3.03 = 11): the drive trips with E-13 and coasts. Reset from the app or S1.</li>
+<li>Close the app while running: the motor ramps down within about 2 s. Unplug the Cat5e while running: the drive
+   trips within 1 s (PC.04).</li>
+</ol>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Once step 7 is done, the app's <strong>Drive settings</strong> page (gear menu) and the web page's <strong>Drive</strong> tab list the
+  settings above by name, compare them with the recommended values and change them from the tablet (motor stopped).
+  Values written there are saved in the drive. Factory reset, the autotune and the communication settings stay on
+  the keypad.</li>
+<li>On the Params page, codes are written like <code>P0.05</code> or <code>PC.02</code>, and values are the raw number the drive stores
+  (60.00 Hz is 6000, 3.0 s is 30).</li>
+<li>The monitor scale factors (current in 0.01 A, bus voltage in 0.1 V) come from the manual's monitor table (p.91). If
+  a reading is 10× off from the keypad, the drive file needs a different <code>scale</code>.</li>
+<li>The drive has no run-status register; the app treats it as running when the output frequency is above zero.</li>
+</ul>
+</body></html>

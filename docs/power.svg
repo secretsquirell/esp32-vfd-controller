@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <style>
+    .box{fill:#f7f7f7;stroke:#333;stroke-width:1.5}
+    .dev{fill:#fff;stroke:#333;stroke-width:1.5}
+    .encl{fill:none;stroke:#666;stroke-width:1.5;stroke-dasharray:8 5}
+    .title{font-weight:bold;font-size:14px}
+    .t{font-size:12px}
+    .s{font-size:11px;fill:#444}
+    .w{fill:none;stroke-width:2.5}
+    .sym{fill:none;stroke:#333;stroke-width:1.5}
+    .dot{fill:#333}
+  </style>
+  <rect width="1200" height="840" fill="#fff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold">Power wiring – two separate supplies</text>
+  <text x="20" y="48" class="s">The 240 V never enters the control box. Wire colours: hot black/red, neutral blue (white in US cable), ground green.</text>
+
+  <!-- ===== 240 V drive circuit ===== -->
+  <text x="20" y="84" class="title">240 V drive circuit</text>
+  <rect class="box" x="20" y="100" width="200" height="160"/>
+  <text x="30" y="120" class="title">Main panel</text>
+  <text x="30" y="136" class="s">2-pole 20 A breaker,</text>
+  <text x="30" y="150" class="s">its own circuit</text>
+  <text x="30" y="184" class="t">Hot 1</text>
+  <text x="30" y="214" class="t">Hot 2</text>
+  <text x="30" y="244" class="t">G (ground)</text>
+  <text x="30" y="164" class="s">N (white): not used, cap off</text>
+
+  <rect class="box" x="380" y="100" width="210" height="190"/>
+  <text x="390" y="120" class="title">Q1 fused disconnect</text>
+  <text x="390" y="136" class="s">30 A pull-out, on the wall</text>
+  <text x="390" y="150" class="s">beside the drive</text>
+  <path class="sym" d="M380 180 H420 L456 168 M462 180 H590"/>
+  <path class="sym" d="M380 210 H420 L456 198 M462 210 H590"/>
+  <path class="sym" stroke-dasharray="3 3" d="M438 174 V204"/>
+  <rect x="500" y="174" width="44" height="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+  <rect x="500" y="204" width="44" height="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+  <path class="sym" d="M500 180 H544 M500 210 H544"/>
+  <text x="500" y="168" class="s">F1</text>
+  <text x="390" y="266" class="s">F1: 2 × 20 A fast-acting</text>
+  <text x="390" y="280" class="s">Class RK1 (e.g. Mersen A2K20R)</text>
+  <text x="492" y="234" class="s">ground lug</text>
+
+  <rect class="box" x="760" y="100" width="260" height="160"/>
+  <text x="770" y="120" class="title">GK3000 drive</text>
+  <text x="770" y="136" class="s">in: R, T (S empty), E   out: U, V, W</text>
+  <text x="770" y="184" class="t">R</text>
+  <text x="770" y="214" class="t">T (2nd hot)</text>
+  <text x="770" y="244" class="t">⏚ PE</text>
+  <text x="935" y="184" class="t">U</text>
+  <text x="935" y="204" class="t">V</text>
+  <text x="935" y="224" class="t">W</text>
+
+  <rect class="box" x="1060" y="150" width="130" height="110"/>
+  <text x="1070" y="170" class="title">Motor</text>
+  <text x="1070" y="186" class="s">2 HP, 230 V</text>
+  <text x="1070" y="200" class="s">T1, T2, T3</text>
+  <text x="1070" y="248" class="s">frame ground</text>
+  <path class="w" stroke="#555" d="M1020 180 H1060 M1020 200 H1060 M1020 220 H1060"/>
+
+  <text x="1024" y="140" class="s">VFD cable</text>
+  <circle cx="485" cy="240" r="4" fill="#2e8b2e"/>
+
+  <path class="w" stroke="#000" d="M220 180 H380"/>
+  <path class="w" stroke="#d11" d="M220 210 H380"/>
+  <path class="w" stroke="#2e8b2e" d="M220 240 H380"/>
+  <path class="w" stroke="#000" d="M590 180 H760"/>
+  <path class="w" stroke="#d11" d="M590 210 H760"/>
+  <!-- GB1 ground point between Q1 and the drive -->
+  <path class="w" stroke="#2e8b2e" d="M590 240 H620 V284 H640"/>
+  <rect x="640" y="276" width="80" height="16" fill="#d9ead3" stroke="#2e8b2e" stroke-width="1.5"/>
+  <text x="646" y="288" class="s">GB1</text>
+  <path class="w" stroke="#2e8b2e" d="M720 284 H740 V240 H760"/>
+  <text x="726" y="232" class="s">pigtail</text>
+  <path class="w" stroke="#2e8b2e" d="M1060 244 H1040 V310 H700 V292"/>
+  <path class="w" stroke="#2e8b2e" d="M660 292 V310"/>
+  <text x="652" y="324" class="s" text-anchor="end">BR1 case, motor-cable shield</text>
+  <text x="760" y="304" class="s">motor ground</text>
+  <text x="240" y="170" class="s">12 AWG for 20 A</text>
+  <text x="610" y="170" class="s">short run</text>
+  <text x="20" y="366" class="s">GB1: one ground point beside the drive (WAGO 221-415 lever connector or a small ground bar). The panel ground (via Q1's ground lug, which grounds its box), motor ground,</text>
+  <text x="20" y="380" class="s">BR1 case and motor-cable shield all land on GB1; one short 12 AWG pigtail goes from GB1 to the drive's PE terminal.</text>
+  <text x="20" y="350" class="s">Q1 is the drive's only disconnect: pull it and lock it off before working on the drive or motor. The main-panel breaker protects the wiring; the F1 fuses protect the drive.</text>
+
+<g transform="translate(0,60)">
+  <!-- ===== 120 V control circuit ===== -->
+  <text x="20" y="344" class="title">120 V control circuit</text>
+  <rect class="box" x="20" y="360" width="200" height="170"/>
+  <text x="30" y="380" class="title">120 V feed</text>
+  <text x="30" y="396" class="s">any 15/20 A circuit</text>
+  <text x="30" y="424" class="t">H (hot)</text>
+  <text x="30" y="464" class="t">N (neutral)</text>
+  <text x="30" y="504" class="t">G (ground)</text>
+
+  <rect class="encl" x="300" y="350" width="740" height="290"/>
+  <text x="312" y="370" class="title">Control enclosure</text>
+
+  <rect class="dev" x="340" y="400" width="80" height="40"/>
+  <text x="340" y="394" class="title">Q2</text>
+  <text x="366" y="394" class="s">1-pole 4 A</text>
+  <path class="sym" d="M340 420 H357 L387 410 M391 420 H420"/>
+
+  <rect class="dev" x="470" y="404" width="50" height="32"/><text x="480" y="398" class="title">T1</text>
+  <rect class="dev" x="470" y="444" width="50" height="32"/><text x="436" y="466" class="title">T2</text>
+  <rect x="470" y="484" width="50" height="32" fill="#d9efd9" stroke="#2e8b2e" stroke-width="1.5"/><text x="436" y="506" class="title">PE</text>
+
+  <rect class="box" x="760" y="390" width="250" height="100"/>
+  <text x="770" y="408" class="title">PS1 5 V supply</text>
+  <text x="770" y="424" class="s">Mean Well HDR-15-5</text>
+  <text x="770" y="450" class="t">L</text>
+  <text x="770" y="468" class="t">N</text>
+  <text x="770" y="486" class="t">⏚</text>
+  <text x="870" y="450" class="t">+V → U1 5V</text>
+  <text x="870" y="468" class="t">−V → U1 GND</text>
+
+  <rect class="box" x="760" y="515" width="250" height="100"/>
+  <text x="770" y="533" class="title">PS2 12 V supply (tablet)</text>
+  <text x="770" y="549" class="s">Mean Well HDR-60-12</text>
+  <text x="770" y="575" class="t">L</text>
+  <text x="770" y="593" class="t">N</text>
+  <text x="770" y="611" class="t">⏚</text>
+  <text x="870" y="575" class="t">+V → X2 +</text>
+  <text x="870" y="593" class="t">−V → X2 −</text>
+
+  <rect class="dev" x="1050" y="555" width="130" height="64"/>
+  <text x="1058" y="573" class="title">X2 USB-C</text>
+  <text x="1058" y="589" class="s">PD socket, 12 V in,</text>
+  <text x="1058" y="603" class="s">side wall of the box</text>
+  <text x="1058" y="640" class="s">→ USB-C cable to the</text>
+  <text x="1058" y="654" class="s">tablet on the mill</text>
+  <path class="w" stroke="#d11" d="M1010 571 H1050"/>
+  <path class="w" stroke="#000" d="M1010 589 H1050"/>
+
+  <path class="w" stroke="#000" d="M220 420 H340"/>
+  <path class="w" stroke="#000" d="M420 420 H470"/>
+  <path class="w" stroke="#000" d="M520 420 H640 V571 H760 M640 446 H760"/>
+  <path class="w" stroke="#1f5fbf" d="M220 460 H470"/>
+  <path class="w" stroke="#1f5fbf" d="M520 460 H610 V589 H760 M610 464 H760"/>
+  <path class="w" stroke="#2e8b2e" d="M220 500 H470"/>
+  <path class="w" stroke="#2e8b2e" d="M520 500 H580 V607 H760 M580 482 H760"/>
+  <circle class="dot" cx="640" cy="446" r="3.5"/><circle class="dot" cx="610" cy="464" r="3.5"/><circle class="dot" cx="580" cy="482" r="3.5"/>
+  <path class="w" stroke="#2e8b2e" d="M495 516 V600 H440"/>
+  <text x="312" y="620" class="s">to the enclosure plate and door (bonding)</text>
+
+  <rect class="box" x="20" y="680" width="1160" height="78"/>
+  <text x="32" y="702" class="t">T1, T2 and PE are blocks from the DIN terminal kit. Q2 (4 A) protects the 18 AWG control wiring. Never join the 120 V neutral to ground inside the box.</text>
+  <text x="32" y="722" class="t">The fault lamp runs on the drive's 24 V (see the stop/reset diagram), so the 120 V feeds only PS1 and PS2.</text>
+  <text x="32" y="742" class="t">PS2's 12 V is only for X2 (tablet charging): keep it separate from PS1's 5 V and the ESP32. The ESP32's USB port can't power the tablet.</text>
+</g>
+</svg>

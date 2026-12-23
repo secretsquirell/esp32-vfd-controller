@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GK3000 VFD – ESP32 Modbus controller with Android app</title>
+<style>
+:root { color-scheme: light dark; --fg:#1f2328; --bg:#fff; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --bg:#0d1117; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#4493f8; } }
+body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+       color: var(--fg); background: var(--bg); max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+h1, h2 { border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h1, h2, h3 { margin-top: 1.6em; line-height: 1.25; }
+a { color: var(--link); }
+code { font: 85% ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: .15em .35em; border-radius: 4px; }
+pre { background: var(--code); padding: 14px; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 1em 0; }
+th, td { border: 1px solid var(--line); padding: 6px 12px; vertical-align: top; }
+th { background: var(--code); text-align: left; }
+tr:nth-child(even) td { background: color-mix(in srgb, var(--code) 60%, transparent); }
+img { max-width: 100%; background: #fff; }
+@media print {
+  :root { --fg:#000; --bg:#fff; --muted:#444; --line:#999; --code:#f2f2f2; --link:#0645ad; }
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  table { display: table; width: 100%; font-size: 9pt; }
+  pre { white-space: pre-wrap; word-break: break-all; overflow: visible; }
+  tr, img, pre { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+@page { size: letter; margin: 15mm 14mm; }
+blockquote { color: var(--muted); border-left: 4px solid var(--line); margin: 0; padding: 0 1em; }
+</style>
+</head>
+<body>
+<!-- Generated from README.md by tools/md2html.py. Edit the .md file, then run: make docs -->
+<h1 id="gk3000-vfd-esp32-modbus-controller-with-android-app">GK3000 VFD – ESP32 Modbus controller with Android app</h1>
+<pre><code>Android tablet --WiFi (controller's own hotspot, or your network)--&gt; ESP32-S3 DevKitC-1-compatible board (Hosyond N16R8, + SSD1306 OLED) --UART--&gt; Waveshare TTL TO RS485 (B) isolated converter --Cat5e pair--&gt; GK3000 (485+/485-/GND)
+</code></pre>
+<h2 id="contents">Contents</h2>
+<p>Every <code>.md</code> file here (README and docs) also has an <code>.html</code> copy (opens in any browser) and a <code>.pdf</code> copy next to it. After editing a
+<code>.md</code> file, run <code>make docs</code> to update them (needs <code>pip3 install markdown</code> once; the PDFs are printed by Chrome).</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/DRIVE_SETTINGS.md</code></td>
+<td><strong>Drive programming</strong> for the GK3000-2S0022G, SN 9000 series (motor in P8, comms in PC): every keypad setting, in order</td>
+</tr>
+<tr>
+<td><code>docs/DRIVE_SETTINGS_GK3000_SP.md</code></td>
+<td>The same for the older single-phase layout (motor in PA, comms in P3)</td>
+</tr>
+<tr>
+<td><code>docs/WIRING.md</code>, <code>docs/layout.svg</code>, <code>docs/wiring.svg</code>, <code>docs/power.svg</code>, <code>docs/stop_reset.svg</code>, <code>docs/braking.svg</code></td>
+<td><strong>Complete wiring</strong>: ESP32 ↔ RS-485 converter ↔ drive, power, OLED, E-stop, motor, resistors, drive settings, first power-up checks</td>
+</tr>
+<tr>
+<td><code>docs/DRIVE_REPLACEMENT.md</code></td>
+<td>Checklist for fitting a replacement GK3000-2S0022: which drive file, settings for this motor, autotune, first run</td>
+</tr>
+<tr>
+<td><code>docs/MOTOR_INSULATION_TEST.md</code></td>
+<td>Insulation-testing ("meggering") the mill motor and cable before connecting a drive</td>
+</tr>
+<tr>
+<td><code>docs/BOM.xlsx</code>, <code>docs/BOM.csv</code></td>
+<td>Bill of materials with Amazon links</td>
+</tr>
+<tr>
+<td><code>esp32-firmware/vfd_controller/vfd_controller.ino</code></td>
+<td>Firmware: WiFi hotspot, REST API, browser control page, status poller, dead-man watchdog, OLED status display</td>
+</tr>
+<tr>
+<td><code>esp32-firmware/vfd_controller/web_ui.h</code></td>
+<td>The browser control page served at <code>http://192.168.50.1:8080/</code> (on the hotspot)</td>
+</tr>
+<tr>
+<td><code>esp32-firmware/vfd_controller/config.h</code></td>
+<td>Built-in settings (board, pins, timing); no secrets. Optional <code>secrets.h</code> (from <code>secrets.h.example</code>, git-ignored) for your own token, passwords and starting drive</td>
+</tr>
+<tr>
+<td><code>installer/index.html</code></td>
+<td>Browser installer page (ESP Web Tools), published to GitHub Pages by <code>firmware.yml</code></td>
+</tr>
+<tr>
+<td><code>drives/*.json</code></td>
+<td><strong>Drive files</strong>: each VFD's Modbus registers, commands, faults, monitor values and settings list. See <code>docs/ADDING_A_DRIVE.md</code></td>
+</tr>
+<tr>
+<td><code>esp32-firmware/vfd_controller/vfd_core.h</code></td>
+<td>Modbus RTU master and a drive driven by the drive file</td>
+</tr>
+<tr>
+<td><code>esp32-firmware/vfd_controller/drive_def.h</code></td>
+<td>Generated by <code>make</code> from the selected drive file (don't edit)</td>
+</tr>
+<tr>
+<td><code>tools/drive_tool.py</code></td>
+<td>Checks drive files and embeds the selected one (<code>make drives</code> checks them all)</td>
+</tr>
+<tr>
+<td><code>esp32-firmware/board_check/</code></td>
+<td>Board check: real flash size on the RGB LED and serial port</td>
+</tr>
+<tr>
+<td><code>tools/fake_drive.py</code></td>
+<td><strong>Fake drive</strong> on a serial port, for testing the controller's drive link with no drive</td>
+</tr>
+<tr>
+<td><code>tools/fake_controller.py</code></td>
+<td><strong>Fake controller</strong> for trying the web page and the app with no hardware (simulated ESP32 + drive + motor)</td>
+</tr>
+<tr>
+<td><code>esp32-firmware/test/test_core.cpp</code></td>
+<td>PC test of the Modbus core against a simulated drive, for every drive file: <code>make test</code></td>
+</tr>
+<tr>
+<td><code>android-app/</code></td>
+<td>Android tablet app (Kotlin, Jetpack Compose, minSdk 26): Run, Monitor, Drive settings, Params, Setup</td>
+</tr>
+<tr>
+<td><code>mechanical/tablet_mount.sc</code></td>
+<td>SolidCraft design of the tablet mount: one printed part that clamps over the mill's 2 × 0.75 in arm (M6 thumbscrew and nut, two 10 × 3 mm magnets) and holds the tablet in landscape. Every dimension is a parameter</td>
+</tr>
+<tr>
+<td><code>alternatives/raspberry-pi-server/</code></td>
+<td>The earlier Raspberry Pi version (same API), kept for reference</td>
+</tr>
+</tbody>
+</table>
+<h2 id="other-vfds">Other VFDs</h2>
+<p>Nothing in the firmware, app or web page is specific to the GK3000: everything about the drive comes from a
+<strong>drive file</strong> in <code>drives/</code>. Every drive file is built into the one firmware; the drive is chosen in the app
+(gear menu → <strong>Drive file</strong>) or the web page (<strong>Setup → Drive</strong>), and a new drive file can be uploaded there, so
+nobody has to rebuild anything for their drive. Files are included for the GK3000 SN 9000 series
+(<code>gk3000_standard</code>: motor in P8, comms in PC; the drive on this mill), the older GK3000-2S single-phase layout
+(<code>gk3000_sp</code>, tested on the mill's first drive) and the GK3000-CT; for another drive, Claude can write a file from the drive's manual — see
+<a href="docs/ADDING_A_DRIVE.html"><code>docs/ADDING_A_DRIVE.md</code></a>. The wiring and keypad set-up in <code>docs/</code> are for the GK3000-2S0022G
+(SN 9000 series; <a href="docs/DRIVE_SETTINGS.html">DRIVE_SETTINGS.md</a>).</p>
+<h2 id="installing-without-building-anything">Installing without building anything</h2>
+<p>GitHub builds the firmware on every change (workflow <code>firmware.yml</code>) as a single image, <code>vfd-controller.bin</code>, attached
+to a release named <code>fw-N</code> on the Releases page. Once the repository is public, the same workflow publishes a browser
+installer on GitHub Pages (<code>installer/index.html</code>): plug the ESP32-S3 into a computer, open the page in Chrome or Edge,
+press <strong>Install</strong>: <a href="https://secretsquirell.github.io/esp32-vfd-controller/">https://secretsquirell.github.io/esp32-vfd-controller/</a>. (Pages needs Settings → Pages →
+Source: <strong>GitHub Actions</strong> the first time.) Without the installer,
+flash the image at address 0 with <code>esptool.py --chip esp32s3 write_flash 0x0 vfd-controller.bin</code>.</p>
+<h3 id="first-connection">First connection</h3>
+<p>The firmware has no personal settings in it. On a new (or erased) controller:</p>
+<ol>
+<li>Join the WiFi <code>VFD-Control</code>, password <strong><code>vfd-setup</code></strong> (the starting password every controller has).</li>
+<li>Open the app (Settings: address <code>192.168.50.1</code>, port 8080, token empty) or <code>http://192.168.50.1:8080/</code>.</li>
+<li>The app or page asks for an <strong>API token</strong> (it offers a random one) and a <strong>new hotspot password</strong>. Write the
+   token down: every device needs it. Until a token is set the controller accepts no commands.</li>
+<li>Pick the drive (app: gear → <strong>Drive file</strong>; web: <strong>Setup → Drive</strong>).</li>
+</ol>
+<p>Forgotten the token? Hold the board's <strong>BOOT</strong> button for <strong>15 s</strong>: the token is cleared, the hotspot password goes
+back to <code>vfd-setup</code> and the WiFi to the hotspot, and the first-connection setup starts again. (Held 5 s and let go,
+BOOT only switches back to the hotspot.)</p>
+<p>To build your own values in instead (for your own builds), copy
+<code>esp32-firmware/vfd_controller/secrets.h.example</code> to <code>secrets.h</code> (git ignores it) and set <code>API_TOKEN</code>,
+<code>AP_PASSWORD</code> and so on there; a token saved on the controller still takes precedence.</p>
+<h2 id="flashing-the-esp32">Flashing the ESP32</h2>
+<ol>
+<li>Arduino IDE 2.x → Boards Manager → install <strong>esp32 by Espressif Systems</strong> (3.x).</li>
+<li>Library Manager → install <strong>ArduinoJson</strong> (7.x), <strong>Adafruit SSD1306</strong> and <strong>Adafruit GFX</strong>.</li>
+<li>Open <code>esp32-firmware/vfd_controller/vfd_controller.ino</code>. Nothing needs editing (see <em>First connection</em>;
+   <code>secrets.h</code> is optional). If you add or change a file in <code>drives/</code>, run <code>python3 tools/drive_tool.py embed</code>
+   before uploading from the IDE (<code>make</code> does this by itself).</li>
+<li>Tools → Board <strong>ESP32S3 Dev Module</strong>, Flash Size <strong>8MB</strong> (works on 8 and 16 MB boards), Partition Scheme <strong>8M with spiffs (3MB APP/1.5MB SPIFFS)</strong>, PSRAM <strong>Disabled</strong>, USB CDC On Boot <strong>Disabled</strong> (plug into the port marked COM/UART; on the earlier Waveshare board use <strong>Enabled</strong>).</li>
+<li>In <code>config.h</code> keep <code>BOARD BOARD_DEVKITC</code> (or <code>BOARD_WAVESHARE</code> if you built the earlier all-in-one board).
+   Connect the DevKitC's USB port to your PC (switch off the 5 V DIN supply first – use one or the other, not both), Upload.
+   The USB cable is only needed for flashing and the Serial Monitor.</li>
+<li>The OLED (and Serial Monitor at 115200) shows the hotspot name, password and IP <code>192.168.50.1</code>.</li>
+<li>On the tablet, join WiFi <code>VFD-Control</code> (stay connected if Android says there is no internet).</li>
+<li>In the app, tap the gear (top right) → <strong>Settings</strong> and enter <code>192.168.50.1</code> and port 8080; the app then runs the
+   first-connection setup (token and hotspot password).</li>
+</ol>
+<h3 id="using-the-app">Using the app</h3>
+<p>The top bar has <strong>Run</strong> and <strong>Monitor</strong> on the left, and on the right the <strong>warning triangle</strong> (the number inside it
+is how many warnings there are; tap it to read them) and the <strong>gear</strong>, which opens a menu with <strong>Drive settings</strong>,
+<strong>Params</strong>, <strong>Log</strong>, <strong>WiFi</strong> and <strong>Settings</strong>. Under the bar a coloured strip shows the drive state; it is hidden while the app has no
+contact with the controller.</p>
+<ul>
+<li><strong>Run</strong>: FORWARD / REVERSE / STOP / COAST STOP / FAULT RESET, hold-to-jog, and the frequency. Change the
+  frequency with the arrows (tap to step, hold to repeat) or <strong>tap the number to type it</strong>.</li>
+<li><strong>Speed</strong>: the Run screen shows the motor rpm (output Hz × nameplate rpm ÷ nameplate Hz, 1710 rpm at 60 Hz for
+  the mill motor) and, under the setpoint, the speed it will give. Tap the big rpm figure to enter the <strong>spindle
+  speed at 60 Hz</strong>: on a Bridgeport Varispeed head that's the speed dial reading (use the low-range scale in back
+  gear); on a step-pulley head, the chart's speed for the belt position. The big figure then shows the spindle rpm
+  (dial reading × Hz ÷ 60). Update it whenever you move the dial, belt or range. The setting is kept on the
+  controller, so the app and web page agree; the motor nameplate figures are set in the same dialog.</li>
+<li><strong>The controller remembers the last frequency</strong> in its flash. Each time the app (or the web page) connects, it loads
+  that value, and after a power cut the controller gives it back to the drive (the motor does not start).</li>
+<li><strong>Monitor</strong>: everything the drive reports.</li>
+<li><strong>Drive settings</strong>: the drive's settings by name, with units and the recommended value, as listed in the drive file.
+  They are read from the drive each time the page opens; amber marks values that differ; tap a setting to change it.
+  The app writes it, reads it back to confirm, and refuses while the motor runs. The communication settings (PC.00–PC.02,
+  PC.05, P0.01, P0.03) are read-only in the app because changing them would cut the app off; factory reset and the
+  autotune stay on the keypad.</li>
+<li><strong>Params</strong>: read or write any code directly (raw values), for anything Drive settings doesn't list.</li>
+<li><strong>Log</strong>: the controller's log over WiFi, the same lines as its serial port (button presses and their results,
+  devices joining the hotspot, heartbeat start/stop, a status line every 10 s). Pause, clear and follow.</li>
+<li><strong>WiFi</strong>: switch the controller between its own hotspot and joining your WiFi network (see below).</li>
+<li><strong>Settings</strong>: controller address and token (with <strong>Find controller on this network</strong>), and <strong>Display</strong>: show the Run / Monitor buttons as icons only, text
+  only, or icon with the text below it.</li>
+</ul>
+<h3 id="browser-control-no-app-needed">Browser control (no app needed)</h3>
+<p>Any phone, tablet or laptop joined to <code>VFD-Control</code> can open <strong>http://192.168.50.1:8080/</strong> (or <code>http://vfd.local:8080/</code> on Apple devices).
+Enter the API token on the Setup tab once; the browser remembers it. The page has the same Run controls as the app
+(forward/reverse, STOP, coast stop, fault reset, hold-to-jog, frequency arrows or typed value), a Monitor tab and parameter
+read/write. It also loads the saved frequency from the controller, and shows the motor and spindle rpm like the app
+(tap the rpm or <strong>Spindle speed setting</strong> to enter the dial reading).
+It sends the same 0.5 s heartbeat, so if the tab is closed, hidden or loses WiFi the motor stops within the heartbeat timeout (2 s unless changed). Its
+<strong>Log</strong> tab shows the controller's log.</p>
+<h3 id="several-devices-at-once">Several devices at once</h3>
+<p>Up to 3 devices can join the hotspot (<code>AP_MAX_CLIENTS</code>), for example the tablet running the mill and a phone watching the
+log. The device that presses FORWARD, REVERSE or JOG <strong>owns the run</strong>: while the motor runs, only that device's heartbeat
+keeps it running, so if it drops off WiFi the motor stops even though another device is still connected. Any device can
+press STOP. The Run screen says when the motor was started from another device.</p>
+<h3 id="controller-wifi-hotspot-or-your-network">Controller WiFi: hotspot or your network</h3>
+<p>The controller has three WiFi modes, switched from the app (gear menu → <strong>WiFi</strong>) or the web page (<strong>Setup</strong> tab →
+<em>Controller WiFi</em>). The choice is saved in the controller's flash, so it survives power cuts and re-flashing.</p>
+<ul>
+<li><strong>Hotspot</strong> (default): the controller is the <code>VFD-Control</code> access point; tablets join it and use <code>192.168.50.1</code>.</li>
+<li><strong>Join a network</strong>: pick your shop WiFi (<strong>Scan</strong> lists nearby networks) and enter its password. The controller
+  restarts and joins it; its address is shown on the OLED, in the log, and as <code>vfd.local</code>. Put the tablet on the same
+  network and tap <strong>Find controller on this network</strong> (WiFi page or Settings), or type the address in Settings.</li>
+<li><strong>Both</strong>: the hotspot and your network at the same time, so the hotspot address always works even if the shop WiFi
+  is down. The ESP32 has one radio, so the hotspot moves to your network's channel; devices on the hotspot may drop
+  and reconnect for a moment when the controller joins.</li>
+</ul>
+<p>The <strong>hotspot address</strong> (default <code>192.168.50.1</code>) can be changed on the same page. It must be outside your network's
+range: if your network uses 192.168.4.x, don't put the hotspot at 192.168.4.1. The controller refuses an address
+in the same range as the network it is on, and logs a warning if it finds a clash after joining.</p>
+<p>Saving restarts the controller's WiFi and drops every connection, so it is refused while the motor runs. If the
+controller can't join the network within 20 s it starts its hotspot as well (<code>HOTSPOT (fallback)</code> on the OLED) and
+keeps trying the network, so you can still reach it at the hotspot address and fix the settings. Holding the board's
+<strong>BOOT</strong> button for 5 s switches back to the hotspot. <code>WIFI_JOIN_EXISTING</code>, <code>WIFI_SSID</code>, <code>WIFI_PASSWORD</code> and
+<code>AP_IP</code> in <code>config.h</code> only set the starting values for a freshly erased board.</p>
+<h3 id="trying-it-without-hardware-fake-controller">Trying it without hardware (fake controller)</h3>
+<p><code>tools/fake_controller.py</code> pretends to be the ESP32 and the drive: same API, same web page, and a simulated motor that ramps,
+draws current, jogs, trips on faults and stops when heartbeats are lost. It needs only the Python 3 that comes with macOS.</p>
+<pre><code class="language-bash">python3 tools/fake_controller.py          # token and drive from secrets.h / config.h (no token = first-run setup), port 8080
+python3 tools/fake_controller.py --drive gk3000_ct    # simulate another drive file
+</code></pre>
+<ul>
+<li>Browser: open <code>http://localhost:8080/</code>.</li>
+<li>Tablet app: put the tablet on the same WiFi as the Mac and enter the <strong>Tablet host</strong> address it prints, port 8080 and the token.
+  If macOS asks whether Python may accept incoming connections, click Allow.</li>
+<li>In the Terminal window type <code>help</code> for simulator commands: <code>fault 4</code> trips the drive (fault code 4 of the drive file), <code>clear</code> resets it, <code>offline</code>/<code>online</code>
+  simulates a broken RS-485 link, <code>load 80</code> adds motor load, <code>status</code> prints what the drive is reporting.</li>
+</ul>
+<h3 id="testing-the-drive-link-without-a-drive-fake-drive">Testing the drive link without a drive (fake drive)</h3>
+<p><code>tools/fake_drive.py</code> answers the controller's Modbus frames as the drive in the drive file would (commands,
+frequency, run status, monitor values, faults, parameters), with a simulated motor. The controller talks to it over
+its real UART, so the app works end to end. Standard Python only.</p>
+<p><strong>With a spare ESP32 board as the adapter</strong> (the 3-pack has two spares). Held in reset, a DevKitC's USB-serial
+chip becomes a plain USB-to-serial adapter on its TX/RX pins. This tests the controller's UART and Modbus, but not U2
+or the Cat5e:</p>
+<ol>
+<li>Power off. On the controller's carrier, take U2's two signal wires off GPIO17 and GPIO18 (leave the rest).</li>
+<li>Spare board: jumper <strong>EN (RST)</strong> to <strong>GND</strong> so it stays in reset.</li>
+<li>Wire the spare board to the controller's carrier (3.3 V logic on both, so no level shifting):</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Spare board pin</th>
+<th>Controller carrier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RX</strong> (GPIO44)</td>
+<td><strong>GPIO18</strong> (RX)</td>
+</tr>
+<tr>
+<td><strong>TX</strong> (GPIO43)</td>
+<td><strong>GPIO17</strong> (TX)</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table>
+<ol start="4">
+<li>Plug the spare board's <strong>COM/UART</strong> USB port into the Mac, power the controller from PS1 as usual, then:</li>
+</ol>
+<pre><code class="language-bash">python3 tools/fake_drive.py --list                         # find the spare board's port
+python3 tools/fake_drive.py /dev/cu.wchusbserialXXXX       # uses DRIVE from config.h (gk3000_standard)
+</code></pre>
+<ol start="5">
+<li>In the app, the drive file must match (gear → <strong>Drive file</strong>). The OLED changes from <code>DRIVE OFFLINE</code> to
+   <code>STOPPED</code>; FORWARD at 30 Hz ramps the fake motor, and Monitor shows its current and voltage.</li>
+</ol>
+<p>In the fake drive's window: <code>status</code>, <code>fault 13</code> (trips it: the app shows the fault, FAULT RESET clears it),
+<code>offline</code> / <code>online</code> (the controller should show the drive offline and recover), <code>trace on</code> (every frame).
+Put U2's wires back on GPIO17/18 afterwards.</p>
+<p><strong>With a USB-to-RS-485 adapter</strong> (any CH340/FTDI dongle with A/B terminals) the test also covers U2 and the cable:
+wire it where the drive would go (converter A+ to adapter A/D+, B− to B/D−, SGND to GND), leave U2 connected, and run
+the same command with the adapter's port.</p>
+<h3 id="updating-over-wifi-no-cable">Updating over WiFi (no cable)</h3>
+<p>Once the controller runs firmware with this feature (flash it by USB once), later updates can go over WiFi from the
+web page: <strong>Setup → Firmware update</strong>, choose the file, <strong>Install</strong>. Use <code>vfd-controller.bin</code> from a GitHub
+firmware release (<code>fw-N</code>; the controller writes only its app part), or <code>esp32-firmware/build/vfd_controller.ino.bin</code>
+after <code>make</code>. The motor must be stopped. The new firmware goes into the second program slot and is only switched
+to if it arrives whole and checks out, so a failed or interrupted upload leaves the old firmware running. The token,
+WiFi, drive choice and settings are kept. The card shows the running firmware's build date, to confirm the update.
+The controller restarts afterwards, and the drive may show a communication fault (E-15) from the restart: press
+FAULT RESET. A firmware that crashes on start can't be rolled back over WiFi: flash it by USB.</p>
+<h3 id="command-line-build-and-upload-instead-of-steps-15">Command-line build and upload (instead of steps 1–5)</h3>
+<p>With <code>make</code>, from the top of the repo or from <code>esp32-firmware/</code>:</p>
+<pre><code class="language-bash">make setup        # first time only: installs the ESP32 core and the three libraries
+make              # build (only rebuilds when a source file changed)
+make upload       # build if needed and flash; the port is found automatically if only one is plugged in
+make flash        # upload, then open the serial monitor (cu at 115200, quit with ~.)
+make reset        # ERASE everything saved (token, WiFi, drive choice, settings), then flash: a new controller
+make monitor      # serial monitor only
+make check        # flash the board-check program (real flash size on the RGB LED)
+make test         # PC tests of the Modbus core
+make fake         # run the fake controller
+make docs         # rebuild the .html and .pdf copies of README.md and docs/*.md
+make ports        # list serial ports;  any target: PORT=/dev/cu.xxx to choose one
+</code></pre>
+<p>The scripts underneath can also be used directly, from <code>esp32-firmware/</code> (they use <code>arduino-cli</code> from your PATH or the copy inside Arduino IDE 2):</p>
+<pre><code class="language-bash">./build.sh --setup          # first time only: installs the ESP32 core and the three libraries, then compiles
+./build.sh                  # compile into esp32-firmware/build/
+./upload.sh --list          # find the board's port
+./upload.sh /dev/cu.wchusbserial5A7B0123451   # flash (use your port)
+</code></pre>
+<p><code>./build.sh --clean</code> rebuilds from scratch. If the upload can't connect, hold BOOT, tap RST, release BOOT and run it again.</p>
+<p><strong>Board check.</strong> To see a board's real flash size (module labels can be wrong), flash the board-check program:</p>
+<pre><code class="language-bash">./build.sh --sketch board_check
+./upload.sh /dev/cu.wchusbserial... --sketch board_check
+</code></pre>
+<p>The RGB LED shows the size (blue 4 MB, yellow 8 MB, green 16 MB, purple 32 MB, fast red blink = unknown) and the
+serial port prints a report every 5 s. Without <code>--sketch</code>, both scripts build and flash the controller, so run
+<code>./build.sh</code> and <code>./upload.sh &lt;port&gt;</code> afterwards to put the controller firmware back.</p>
+<h2 id="power-supplies">Power supplies</h2>
+<p>Two separate circuits. There is no contactor, and the 240 V never enters the control box.</p>
+<table>
+<thead>
+<tr>
+<th>Circuit</th>
+<th>Protection / disconnect</th>
+<th>Feeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>240 V</strong> (two hots + ground)</td>
+<td>2-pole 20 A breaker in the main panel → <strong>Q1</strong>, a 30 A fused pull-out disconnect on the wall beside the drive, with two 20 A fast-acting fuses (F1) that protect the drive</td>
+<td>drive L1 and N (both hots)</td>
+</tr>
+<tr>
+<td><strong>120 V</strong> (hot + neutral + ground)</td>
+<td><strong>Q2</strong>, 1-pole 4 A, in the control box</td>
+<td>PS1 5 V supply only</td>
+</tr>
+</tbody>
+</table>
+<p>Keep the 120 V neutral on its own terminal (T2) and bond the 120 V ground to the PE bar in the control box.
+Layout and power diagrams: <a href="docs/WIRING.html">docs/WIRING.md</a>.</p>
+<h3 id="e-stop-reset-and-fault-lamp-pendant-on-the-mill">E-stop, reset and fault lamp (pendant on the mill)</h3>
+<p>The E-stop (S0), reset button (S1) and a 24 V fault lamp (H1) are in a pendant box on the mill, wired with one
+cable to terminal blocks 1–7 in the control box. The E-stop's two NC contacts and the braking resistor's thermal
+switch (TS1) are wired in series from the drive's <strong>+24V</strong> through the coil of relay <strong>K2</strong> to <strong>COM</strong>. K2's
+normally-closed contact goes between <strong>X4</strong> and <strong>COM</strong>, with X4 set to <em>external fault, normally open</em> (P3.03 = 11). Pressing the E-stop, an over-hot resistor or a broken wire (including a
+damaged pendant cable) drops K2, its contact closes X4, and the drive trips and coasts to a stop. Reset it with S1
+(X3 = fault reset, P3.02 = 9) or FAULT RESET in the app. H1 lights from the drive's fault relay (TA jumpered to
++24V, TB to H1; P4.02 = 2, the factory value). Details: <a href="docs/WIRING.html">docs/WIRING.md</a> section 5.</p>
+<p>This stop is carried out by the drive's own electronics: the motor terminals stay live and the drive is not
+disconnected from the mains. Q1 is the only way to remove power from the drive, so pull it and lock it off before
+any work on the motor or drive. If the machine can injure someone, a contactor or a drive with a certified Safe
+Torque Off input is needed.</p>
+<h2 id="controller-wiring-esp32-s3-devkitc-1-compatible-board-on-the-din-carrier">Controller wiring (ESP32-S3 DevKitC-1-compatible board on the DIN carrier)</h2>
+<p>Full terminal-by-terminal guide with a diagram: <a href="docs/WIRING.html">docs/WIRING.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PS1 (Mean Well HDR-15-5) +V</td>
+<td>carrier <strong>5V</strong></td>
+</tr>
+<tr>
+<td>PS1 -V</td>
+<td>carrier <strong>GND</strong></td>
+</tr>
+<tr>
+<td>DevKitC <strong>3V3</strong></td>
+<td>RS-485 converter <strong>VCC</strong>, OLED <strong>VCC</strong></td>
+</tr>
+<tr>
+<td>DevKitC <strong>GND</strong></td>
+<td>RS-485 converter <strong>GND</strong>, OLED <strong>GND</strong></td>
+</tr>
+<tr>
+<td>GPIO17 (TX)</td>
+<td>converter <strong>RXD</strong> (Waveshare labels its terminals from the converter's side)</td>
+</tr>
+<tr>
+<td>GPIO18 (RX)</td>
+<td>converter <strong>TXD</strong></td>
+</tr>
+<tr>
+<td>GPIO8</td>
+<td>OLED <strong>SDA</strong></td>
+</tr>
+<tr>
+<td>GPIO9</td>
+<td>OLED <strong>SCL</strong></td>
+</tr>
+<tr>
+<td>converter <strong>A+ / B- / SGND</strong></td>
+<td>drive <strong>485+ / 485- / GND</strong> (blue, blue/white, brown pair)</td>
+</tr>
+</tbody>
+</table>
+<p>Set the converter's 120 Ω DIP switch ON.</p>
+<h2 id="oled-ssd1306-128x64-i2c-address-0x3c">OLED (SSD1306 128x64 I2C, address 0x3C)</h2>
+<p>Display: <a href="https://www.amazon.com/dp/B09T6SJBV5">Hosyond 0.96" SSD1306 I2C OLED, 5-pack (white)</a>
+(blue/yellow version: <a href="https://www.amazon.com/dp/B09C5K91H7">B09C5K91H7</a>). Connect with Dupont jumpers, male end into the carrier's screw terminals.
+On the earlier Waveshare all-in-one board the OLED goes on its SH1.0 header instead (GPIO1 SDA, GPIO2 SCL).</p>
+<p>Display shows: WiFi mode, SSID, password (set <code>OLED_SHOW_PASSWORD false</code> to hide), IP,
+connected tablets, whether the app's heartbeat is arriving, and the drive state (run/stop/fault, Hz, A, bus V).</p>
+<h2 id="drive-setting-for-60-hz">Drive setting for 60 Hz</h2>
+<p>The app and controller allow setpoints up to 60 Hz (<code>FREQ_LIMIT_HZ</code> in <code>config.h</code>). Set the drive's maximum frequency
+(P0.05 on this GK3000, factory value 50 Hz) to 60.00 Hz, and its upper limit (P0.06) to 60 Hz,
+otherwise the drive caps the speed lower and the app shows a warning.</p>
+<h2 id="controller-api-used-by-the-app-and-the-web-page">Controller API (used by the app and the web page)</h2>
+<p>All <code>/api</code> calls need <code>Authorization: Bearer &lt;token&gt;</code>, except <code>GET</code>/<code>POST /api/setup</code>. Until a token is set, the
+other calls answer 403 with <code>"setup_required": true</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/status</code></td>
+<td>Drive readings, run state, fault, <code>last_hz</code>, heartbeat age, WiFi. After a shutdown nobody asked for (heartbeat lost, drive fault while running, drive link lost, controller restart): <code>stop_reason</code>, <code>stop_seq</code>, <code>stop_age_s</code>, until the next run command; the app and web page pop up an alert with it</td>
+</tr>
+<tr>
+<td><code>GET /api/settings</code></td>
+<td>Settings the controller keeps: <code>last_hz</code> (last frequency, saved in flash), <code>freq_limit</code>, <code>max_frequency</code>, <code>rpm</code>, <code>heartbeat_timeout_s</code></td>
+</tr>
+<tr>
+<td><code>PUT /api/settings</code></td>
+<td><code>{"motor_rpm": 1710, "motor_hz": 60, "spindle_rpm": 1000, "spindle_note": "high range"}</code> (speed display; <code>spindle_rpm</code> is the spindle speed at <code>motor_hz</code>, 0 = off). <code>GET /api/status</code> then reports <code>motor_rpm</code> and <code>spindle_rpm</code> from the output frequency. <code>{"heartbeat_timeout_s": 3}</code> sets the heartbeat timeout (1 to 10 s, saved in flash). Fields left out are kept</td>
+</tr>
+<tr>
+<td><code>POST /api/heartbeat</code></td>
+<td>Dead-man heartbeat, every 0.5 s</td>
+</tr>
+<tr>
+<td><code>POST /api/command</code></td>
+<td><code>{"command": "forward" \| "reverse" \| "stop" \| "coast_stop" \| "jog_forward" \| "jog_reverse" \| "fault_reset"}</code></td>
+</tr>
+<tr>
+<td><code>POST /api/frequency</code></td>
+<td><code>{"hz": 42.5}</code>; the controller saves it as <code>last_hz</code></td>
+</tr>
+<tr>
+<td><code>GET</code> / <code>PUT /api/param/P0.06</code></td>
+<td>Read / write one parameter (raw value). Writes are refused while the motor runs</td>
+</tr>
+<tr>
+<td><code>POST /api/params/read</code></td>
+<td><code>{"codes": ["P0.06", "P0.17"]}</code> → <code>{"values": {...}, "errors": {...}}</code>, up to 64 codes</td>
+</tr>
+<tr>
+<td><code>GET /api/meta</code></td>
+<td>Drive id and name, the commands it supports, outputs, maintenance actions</td>
+</tr>
+<tr>
+<td><code>GET /api/drive</code></td>
+<td>The active drive file (<code>drives/&lt;id&gt;.json</code>, or an uploaded one)</td>
+</tr>
+<tr>
+<td><code>GET /api/drives</code></td>
+<td>Drives available: <code>{"selected", "active", "error", "address", "address_setting", "drives": [{"id", "name", "source": "built-in"/"uploaded"}]}</code></td>
+</tr>
+<tr>
+<td><code>PUT /api/drive/select</code></td>
+<td><code>{"id": "gk3000_standard", "address": 0}</code> (0 = the file's address). Saves and restarts 2 s later; refused while the motor runs</td>
+</tr>
+<tr>
+<td><code>POST /api/drive/upload</code></td>
+<td>Body: a drive file (JSON, up to 48 KB). Checked, then kept in flash; <code>{"ok", "id", "name"}</code></td>
+</tr>
+<tr>
+<td><code>DELETE /api/drive/{id}</code></td>
+<td>Remove an uploaded drive file (not the chosen one)</td>
+</tr>
+<tr>
+<td><code>GET /api/setup</code></td>
+<td>No token needed: <code>{"setup_required", "hotspot_ssid", "hotspot_password_is_default", "drive"}</code></td>
+</tr>
+<tr>
+<td><code>POST /api/setup</code></td>
+<td><code>{"token": "...", "hotspot_password": "..."}</code>: first-connection setup (afterwards needs the current token)</td>
+</tr>
+<tr>
+<td><code>PUT /api/auth</code></td>
+<td><code>{"token": "..."}</code>: change the token</td>
+</tr>
+<tr>
+<td><code>GET /api/wifi</code></td>
+<td>WiFi state and saved mode: <code>mode</code> (<code>hotspot</code>/<code>client</code>/<code>both</code>), <code>ssid</code>, <code>connected</code>, <code>ip</code>, <code>hotspot_active</code>, <code>hotspot_ip_setting</code>, <code>fallback</code></td>
+</tr>
+<tr>
+<td><code>PUT /api/wifi</code></td>
+<td><code>{"mode": "hotspot", "hotspot_ip": "192.168.50.1"}</code>, <code>{"mode": "client", "ssid": "Shop", "password": "…"}</code> or <code>{"mode": "both", …}</code> (leave out a field to keep the saved value; <code>"hotspot_password"</code> changes the hotspot password). Saves and restarts the WiFi 2 s later; refused while the motor runs</td>
+</tr>
+<tr>
+<td><code>GET /api/wifi/scan</code></td>
+<td>Nearby networks <code>{"networks": [{"ssid", "rssi_dbm", "secure"}]}</code>; takes a few seconds, refused while the motor runs</td>
+</tr>
+<tr>
+<td><code>POST /api/firmware</code></td>
+<td>Multipart form with the firmware file: installs it and restarts (refused while the motor runs)</td>
+</tr>
+<tr>
+<td><code>GET /api/log?since=N</code></td>
+<td>Log lines numbered N and later (up to 60 per reply; <code>next</code>, <code>more</code>). The last 200 lines are kept</td>
+</tr>
+</tbody>
+</table>
+<h2 id="safety">Safety</h2>
+<ul>
+<li>Heartbeat from the app every 0.5 s; if it stops for the heartbeat timeout (default 2 s, 1 to 10 s on the app's
+  Settings page or the web page) while running, the controller ramps the drive to a stop.</li>
+<li>The drive's comms timeout (PC.04 = 1.0 s) stops the motor if the controller dies; the ESP32 task watchdog reboots it.</li>
+<li>A hard-wired E-stop is required: the E-stop in the pendant on the mill opens an NC loop through relay K2, which trips drive input X4 (external fault). It stops the drive but does not remove mains power. The app is not a safety device.</li>
+</ul>
+<h2 id="verify-on-your-unit">Verify on your unit</h2>
+<p>Monitor-register scale factors (edit <code>scale</code> in the drive file's <code>monitor</code> list if a value is off by 10×,
+then <code>make flash</code>), and for the untested drive files, every command at low speed with the motor uncoupled.</p>
+<h2 id="getting-the-app-onto-the-tablet-no-usb-no-android-studio">Getting the app onto the tablet (no USB, no Android Studio)</h2>
+<p>GitHub builds the app automatically whenever anything in <code>android-app/</code> changes
+(workflow: <code>.github/workflows/android-apk.yml</code>; you can also run it by hand from the <strong>Actions</strong> tab → <em>Build Android APK</em> → <em>Run workflow</em>).</p>
+<ol>
+<li>On the tablet, open <code>https://github.com/secretsquirell/esp32-vfd-controller/releases/latest</code> in Chrome.
+   Each build is its own release ("VFD Control app (build N)"); this link always opens the newest. The last 5 are kept.</li>
+<li>Tap <strong>VFD-Control.apk</strong>, then open the download. Allow Chrome to install apps when Android asks.</li>
+<li>To update later, repeat: each build is signed with the same key (<code>android-app/app/ci-debug.keystore</code>, a debug key, not a secret), so it installs over the old version and keeps your settings.</li>
+</ol>
+<h2 id="safety-and-liability">Safety and liability</h2>
+<p>This project switches a machine tool's motor. The app, the web page and the controller are not safety devices:
+fit a hard-wired E-stop (section <em>E-stop, reset and fault lamp</em>), a lockable disconnect, and wire and fuse the drive
+as its manual says. Mains wiring should be done or checked by someone qualified, to your local electrical code.</p>
+<h2 id="license">License</h2>
+<p>MIT: see <a href="LICENSE">LICENSE</a>. Drive manuals are the manufacturers' and are not included; the docs link to them.</p>
+</body></html>

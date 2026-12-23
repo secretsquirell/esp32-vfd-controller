@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using a different VFD</title>
+<style>
+:root { color-scheme: light dark; --fg:#1f2328; --bg:#fff; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6edf3; --bg:#0d1117; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#4493f8; } }
+body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+       color: var(--fg); background: var(--bg); max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+h1, h2 { border-bottom: 1px solid var(--line); padding-bottom: .3em; }
+h1, h2, h3 { margin-top: 1.6em; line-height: 1.25; }
+a { color: var(--link); }
+code { font: 85% ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: .15em .35em; border-radius: 4px; }
+pre { background: var(--code); padding: 14px; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 1em 0; }
+th, td { border: 1px solid var(--line); padding: 6px 12px; vertical-align: top; }
+th { background: var(--code); text-align: left; }
+tr:nth-child(even) td { background: color-mix(in srgb, var(--code) 60%, transparent); }
+img { max-width: 100%; background: #fff; }
+@media print {
+  :root { --fg:#000; --bg:#fff; --muted:#444; --line:#999; --code:#f2f2f2; --link:#0645ad; }
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  table { display: table; width: 100%; font-size: 9pt; }
+  pre { white-space: pre-wrap; word-break: break-all; overflow: visible; }
+  tr, img, pre { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+@page { size: letter; margin: 15mm 14mm; }
+blockquote { color: var(--muted); border-left: 4px solid var(--line); margin: 0; padding: 0 1em; }
+</style>
+</head>
+<body>
+<!-- Generated from ADDING_A_DRIVE.md by tools/md2html.py. Edit the .md file, then run: make docs -->
+<h1 id="using-a-different-vfd">Using a different VFD</h1>
+<p>Everything the controller knows about the drive — Modbus registers, commands, status bits, fault
+names, monitor values and the list of settings shown in the app — comes from one <strong>drive file</strong> in
+<code>drives/</code>. Every file in <code>drives/</code> is built into the firmware, the drive is chosen in the app or web
+page, and a new drive file can be <strong>uploaded</strong> there too, so nobody needs to rebuild the firmware or
+the app for a new drive. The app and web page load the active file from the controller
+(<code>GET /api/drive</code>).</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Drive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>drives/gk3000_standard.json</code></td>
+<td>ATO GK3000, SN 9000 series manual (motor in P8, comms in PC; 6000H/5000H). The mill's current drive. Written from ATO's manual (https://www.ato.com/Content/doc/gk3000-variable-frequency-drive-user-manual.pdf); not yet run on hardware.</td>
+</tr>
+<tr>
+<td><code>drives/gk3000_sp.json</code></td>
+<td>ATO GK3000-2S0022G, older single-phase manual (P0..P9, PA, PF; 2000H/2100H). <strong>Tested on the mill's first drive.</strong></td>
+</tr>
+<tr>
+<td><code>drives/gk3000_ct.json</code></td>
+<td>ATO GK3000-CT (P0..PE, A0..AC, U0). Untested.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="choosing-the-drive">Choosing the drive</h2>
+<ul>
+<li><strong>App:</strong> gear menu → <strong>Drive file</strong>. Pick a drive, optionally set the Modbus address (0 = the one in
+  the drive file), and press <strong>Use this drive</strong>. <strong>Upload a drive file</strong> adds a <code>.json</code> file from the
+  tablet.</li>
+<li><strong>Web page:</strong> <strong>Setup</strong> tab → <strong>Drive</strong>: the same choices, and <strong>Upload</strong> for a <code>.json</code> file.</li>
+</ul>
+<p>The controller checks an uploaded file before keeping it (up to 48 KB; its <code>id</code> must not be a
+built-in one), keeps the choice in flash, and restarts with the new drive. Changing drives is
+refused while the motor runs. If the chosen drive can't be loaded, the controller does not fall back
+to another drive (that could send the wrong commands): it reports the problem and waits for a choice.</p>
+<p>When building the firmware yourself, <code>DRIVE</code> in <code>config.h</code> (or <code>secrets.h</code>) is only the starting
+choice on a freshly erased board. <code>make</code> (or <code>./build.sh</code>) runs <code>tools/drive_tool.py embed</code>, which
+checks every file in <code>drives/</code> and writes them all into <code>drive_def.h</code>; a broken file stops the build
+with a list of problems. A file added to <code>drives/</code> and pushed to GitHub is in the next release.</p>
+<p>Useful commands (from the repo root):</p>
+<pre><code class="language-sh">make drives                                        # check every drive file
+python3 tools/drive_tool.py list                   # list them
+python3 tools/drive_tool.py address drives/x.json P0.06   # which register a code maps to
+python3 tools/fake_controller.py --drive x         # try the app and web page against it, no hardware
+make test                                          # run the Modbus core tests against every drive file
+</code></pre>
+<p>The drive must also be set up on its keypad to take commands and frequency from the serial port, at
+the baud rate, format and address in the file. The wiring (RS-485 A/B, stop/reset inputs, fault
+relay) differs between drives: check the drive manual's terminal diagram against <code>docs/WIRING.md</code>.</p>
+<h2 id="writing-a-drive-file-with-claude">Writing a drive file with Claude</h2>
+<p>Give Claude the drive's manual (PDF) — mostly the communications / Modbus chapter, the parameter
+list and the fault code table — together with this repository, and ask:</p>
+<blockquote>
+<p>Using the attached VFD manual, write a drive definition file <code>drives/&lt;maker&gt;_&lt;model&gt;.json</code> for this
+project. Follow docs/ADDING_A_DRIVE.md and use drives/gk3000_sp.json as the example. Take every
+register address, command value, scale and fault code from the manual and note the page or table
+each came from in "notes". Where the manual is unclear, say so in "notes" rather than guessing.
+Include in "serial.drive_setup" the keypad settings needed for Modbus RTU control, and a "settings"
+list of the parameters a user of a small machine-tool spindle would want (motor nameplate, max
+frequency, ramps, jog, stop mode, protection, comms). Then run <code>python3 tools/drive_tool.py check</code>
+and fix any problems.</p>
+</blockquote>
+<p>Then test carefully, with the motor uncoupled from the machine:</p>
+<ol>
+<li>Upload the file and choose it (or <code>make flash</code> with it in <code>drives/</code>), then watch the log (app Log
+   page, web Log tab or serial port): it prints the drive name, baud rate and address.</li>
+<li>Check that status reads (Monitor page) make sense with the drive stopped.</li>
+<li>Set a low frequency, press FORWARD, then STOP. Check direction and speed on the drive's display.</li>
+<li>Test REVERSE, JOG, COAST STOP and FAULT RESET.</li>
+<li>Unplug the RS-485 cable while running: the drive must stop (comms timeout on the drive) and
+   the controller must report offline.</li>
+<li>Read a few settings on the Drive page and compare them with the keypad.</li>
+</ol>
+<h2 id="file-format-reference">File format reference</h2>
+<p>Register numbers are written as hex strings like <code>"0x2000"</code> (plain decimal numbers also work). Unknown keys are ignored, so
+<code>"about"</code> and <code>"notes"</code> fields can be added anywhere for people reading the file.</p>
+<h3 id="top-level">Top level</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format</code></td>
+<td>Always <code>1</code>.</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>Must equal the file name without <code>.json</code>.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Shown in the app, web page and serial log.</td>
+</tr>
+<tr>
+<td><code>manual</code>, <code>notes</code></td>
+<td>Free text: which manual and version, anything uncertain.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="serial"><code>serial</code></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baud</code></td>
+<td>e.g. <code>9600</code>.</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td><code>"8N1"</code>, <code>"8N2"</code>, <code>"8E1"</code>, <code>"8O1"</code>, <code>"8E2"</code> or <code>"8O2"</code>.</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td>Default Modbus address (1–247). <code>DRIVE_ADDRESS</code> in config.h overrides it.</td>
+</tr>
+<tr>
+<td><code>max_registers_per_read</code></td>
+<td>Largest block to read with function 03. Use <code>1</code> for a drive that only answers one register at a time (the controller also detects that by itself).</td>
+</tr>
+<tr>
+<td><code>drive_setup</code></td>
+<td>List of <code>{"param", "value", "about"}</code>: keypad settings needed for comms. Shown in docs only.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="parameters-how-a-keypad-code-becomes-a-register-address"><code>parameters</code> — how a keypad code becomes a register address</h3>
+<pre><code class="language-json">&quot;parameters&quot;: {
+  &quot;example&quot;: &quot;P0.06&quot;,
+  &quot;separator&quot;: &quot;.&quot;,
+  &quot;rules&quot;: [
+    {&quot;letter&quot;: &quot;P&quot;, &quot;groups&quot;: &quot;0-F&quot;, &quot;base&quot;: &quot;0x0000&quot;, &quot;write_function&quot;: 6}
+  ]
+}
+</code></pre>
+<p>A code is a letter, a group digit (hex, so <code>PA</code> is group 10), a separator (<code>.</code> or <code>-</code>) and a
+decimal index. For a rule with base <code>B</code>, the address is <code>B + group × 256 + index</code>, so the index is
+converted to hex: <code>P0.16</code> is register <code>0x0010</code>. So with base <code>0x0000</code>, <code>P0.06</code> →
+<code>0x0006</code> and <code>PA.01</code> → <code>0x0A01</code>; with base <code>0xF000</code>, <code>P0-16</code> → <code>0xF010</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Rule key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>letter</code></td>
+<td>Code letter this rule covers. Several rules may share a letter with different <code>groups</code>.</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>Range of group digits, e.g. <code>"0-9"</code> or <code>"A-F"</code>.</td>
+</tr>
+<tr>
+<td><code>base</code></td>
+<td>Address of group 0, index 0, for reads and normal (saved) writes.</td>
+</tr>
+<tr>
+<td><code>ram_base</code></td>
+<td>Optional: address base for writes that don't save to EEPROM. The app then offers a "save to EEPROM" choice.</td>
+</tr>
+<tr>
+<td><code>write_function</code></td>
+<td>Must be <code>6</code> (write single register).</td>
+</tr>
+<tr>
+<td><code>persist_function</code></td>
+<td>Optional: a different function code for saved writes (e.g. <code>7</code> on the standard GK3000).</td>
+</tr>
+<tr>
+<td><code>read_only</code></td>
+<td>Writes to these codes are refused.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="control-run-commands"><code>control</code> — run commands</h3>
+<pre><code class="language-json">&quot;control&quot;: {
+  &quot;register&quot;: &quot;0x2000&quot;,
+  &quot;commands&quot;: {&quot;forward&quot;: 2, &quot;reverse&quot;: 3, &quot;stop&quot;: 7, &quot;coast_stop&quot;: 8,
+               &quot;jog_forward&quot;: 5, &quot;jog_reverse&quot;: 6, &quot;fault_reset&quot;: 10},
+  &quot;jog_stop&quot;: 9
+}
+</code></pre>
+<p><code>forward</code>, <code>reverse</code> and <code>stop</code> are required; the others are optional (the controller refuses
+commands the file doesn't list). <code>jog_stop</code> is optional: if set, the controller sends it just before
+<code>stop</code> when the last command was a jog (the GK3000-2S needs this to end a jog).</p>
+<h3 id="frequency-the-speed-setpoint"><code>frequency</code> — the speed setpoint</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>register</code></td>
+<td>Where the setpoint is written.</td>
+</tr>
+<tr>
+<td><code>units</code></td>
+<td><code>"hz"</code> (value × <code>scale</code> = Hz) or <code>"percent"</code> (value × <code>scale</code> = % of max frequency).</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td>e.g. <code>0.01</code> for 0.01 Hz or 0.01 % steps.</td>
+</tr>
+<tr>
+<td><code>signed</code></td>
+<td><code>true</code> if a negative value means reverse.</td>
+</tr>
+<tr>
+<td><code>max_frequency</code></td>
+<td><code>{"param": "P0.06", "scale": 0.01}</code> to read it from the drive, or <code>{"fixed": 60}</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="run_status"><code>run_status</code></h3>
+<p>Either bit flags:</p>
+<pre><code class="language-json">&quot;run_status&quot;: {&quot;type&quot;: &quot;bits&quot;, &quot;register&quot;: &quot;0x2101&quot;, &quot;running_mask&quot;: 1, &quot;reverse_mask&quot;: 4}
+</code></pre>
+<p>or a value table:</p>
+<pre><code class="language-json">&quot;run_status&quot;: {&quot;type&quot;: &quot;values&quot;, &quot;register&quot;: &quot;0x3000&quot;, &quot;forward&quot;: [1], &quot;reverse&quot;: [2], &quot;stopped&quot;: [3]}
+</code></pre>
+<p>or <code>{"type": "output_frequency"}</code> when the drive has no status register: running = output frequency
+above zero, direction from the last command.</p>
+<h3 id="fault-and-comm_error"><code>fault</code> and <code>comm_error</code></h3>
+<pre><code class="language-json">&quot;fault&quot;: {&quot;register&quot;: &quot;0x2100&quot;, &quot;codes&quot;: {&quot;0&quot;: &quot;No fault&quot;, &quot;1&quot;: &quot;E-01 Overcurrent accelerating&quot;},
+          &quot;hints&quot;: {&quot;1&quot;: &quot;Lengthen the acceleration time or lighten the load.&quot;},
+          &quot;unknown&quot;: &quot;Unknown fault&quot;}
+</code></pre>
+<p><code>fault</code> is required; a non-zero value is shown as a fault and FAULT RESET clears it. <code>hints</code> is
+optional: a short cause and fix for each code (from the manual's fault table), shown under the fault
+in the app and on the web page. <code>comm_error</code>
+(optional, same shape) is the drive's own Modbus error register.</p>
+<h3 id="monitor-values-shown-on-the-monitor-page-and-in-apistatus"><code>monitor</code> — values shown on the Monitor page and in <code>/api/status</code></h3>
+<pre><code class="language-json">{&quot;key&quot;: &quot;output_current&quot;, &quot;label&quot;: &quot;Output current&quot;, &quot;register&quot;: &quot;0x2104&quot;,
+ &quot;scale&quot;: 0.1, &quot;unit&quot;: &quot;A&quot;, &quot;decimals&quot;: 1, &quot;signed&quot;: false, &quot;poll&quot;: &quot;fast&quot;}
+</code></pre>
+<p>Keys <code>output_frequency</code>, <code>output_current</code>, <code>output_voltage</code>, <code>bus_voltage</code>, <code>running_speed</code> and
+<code>set_frequency</code> are used by the run screen, OLED and simulator; include whichever the drive has.
+<code>"poll": "slow"</code> values are read less often (useful for drives that answer one register at a time).
+A bit-field register adds <code>"bits": ["DI1", "DI2", …]</code> and <code>"object": "di"</code>; the status then has an
+object of named flags as well (<code>"di"</code> = inputs, <code>"do"</code> = outputs).</p>
+<h3 id="outputs-optional-outputs-the-controller-can-switch"><code>outputs</code> (optional) — outputs the controller can switch</h3>
+<pre><code class="language-json">&quot;outputs&quot;: {
+  &quot;digital&quot;: {&quot;register&quot;: &quot;0x6003&quot;, &quot;bits&quot;: [&quot;DO1&quot;, &quot;DO2&quot;, &quot;RELAY1&quot;]},
+  &quot;analog&quot;: [{&quot;name&quot;: &quot;AO1&quot;, &quot;register&quot;: &quot;0x6001&quot;, &quot;full_scale&quot;: 1000}]
+}
+</code></pre>
+<p><code>full_scale</code> is the register value for 100 %.</p>
+<h3 id="maintenance-optional"><code>maintenance</code> (optional)</h3>
+<p>For drives with a Modbus password and initialisation register (e.g. GK3000-CT):
+<code>password_register</code>, <code>password_ok_value</code>, <code>register</code>, <code>actions</code> (<code>{"factory_reset": 1, …}</code>) and
+<code>resets_settings</code> (actions that also reset the comms settings, which the app warns about).</p>
+<h3 id="settings-the-drive-settings-page-in-the-app"><code>settings</code> — the Drive settings page in the app</h3>
+<pre><code class="language-json">&quot;settings&quot;: [
+  {&quot;title&quot;: &quot;Speed and ramps&quot;, &quot;note&quot;: &quot;&quot;, &quot;params&quot;: [
+    {&quot;code&quot;: &quot;P0.06&quot;, &quot;name&quot;: &quot;Maximum frequency&quot;, &quot;decimals&quot;: 2, &quot;unit&quot;: &quot;Hz&quot;,
+     &quot;recommended&quot;: 6000, &quot;min&quot;: 1000, &quot;max&quot;: 40000, &quot;role&quot;: &quot;max_frequency&quot;,
+     &quot;note&quot;: &quot;The app and controller scale speed to this&quot;}
+  ]}
+],
+&quot;settings_footer&quot;: &quot;Text shown under the list.&quot;
+</code></pre>
+<p>Values are raw register values: <code>decimals</code> says where the keypad puts the decimal point (6000 with
+2 decimals = 60.00 Hz). Optional parameter keys:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>recommended</code></td>
+<td>Raw value; differing values are shown in amber. Leave out for nameplate values.</td>
+</tr>
+<tr>
+<td><code>recommended_from</code></td>
+<td><code>{"param", "factor", "min", "max"}</code>: recommended = raw(param) × factor, clamped.</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td><code>[{"value": 0, "label": "V/F"}, …]</code>, or the name of a list in <code>option_sets</code>.</td>
+</tr>
+<tr>
+<td><code>min</code>, <code>max</code></td>
+<td>Raw limits for typed values.</td>
+</tr>
+<tr>
+<td><code>hex_digits</code></td>
+<td>The keypad shows this many digits, each a separate setting, and the drive stores them as hex (keypad <code>133</code> = register <code>0x133</code> = 307). The app shows and takes the digits as on the keypad; <code>recommended</code>, option <code>value</code>s, <code>min</code> and <code>max</code> are still raw register values (307).</td>
+</tr>
+<tr>
+<td><code>locked</code></td>
+<td>Shown read-only: changing it from the app would cut the app off (comms settings).</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>What the setting means, for the fake controller's motor simulation: <code>max_frequency</code>, <code>base_frequency</code>, <code>upper_limit</code>, <code>accel_time</code>, <code>decel_time</code>, <code>jog_frequency</code>, <code>jog_accel_time</code>, <code>jog_decel_time</code>, <code>rated_voltage</code>, <code>rated_current</code>, <code>rated_frequency</code>, <code>rated_speed</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>option_sets</code> is an object of named option lists shared by several parameters (e.g. terminal
+functions).</p>
+</body></html>
