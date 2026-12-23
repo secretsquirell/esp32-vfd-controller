@@ -31,6 +31,7 @@
 #include <esp_task_wdt.h>
 #include <esp_system.h>
 #include <Update.h>
+#include <esp_ota_ops.h>
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
@@ -1083,6 +1084,7 @@ struct FwUpload {
   uint8_t* head = nullptr;  // the first bytes, held back until we know which kind of file it is
   size_t headLen = 0, received = 0, written = 0;
   bool decided = false, merged = false, started = false;
+  size_t slotSize = 0;      // size of the app slot the update goes into
 } fw;
 
 void fwFail(const String& e) {
@@ -1125,6 +1127,14 @@ void fwFeed(const uint8_t* p, size_t n) {
       fw.received += skip; p += skip; n -= skip;
       continue;
     }
+    if (fw.merged) {
+      // A full-flash image carries the app's whole slot (mostly blank) and the data partitions after
+      // it: keep only what fits the update slot and ignore the rest.
+      size_t room = fw.slotSize > fw.written ? fw.slotSize - fw.written : 0;
+      fwWrite(p, min(n, room));
+      fw.received += n;
+      return;
+    }
     fwWrite(p, n);
     fw.received += n;
     return;
@@ -1139,8 +1149,15 @@ void handleFirmwareUpload() {
     fw = FwUpload();
     if (setupNeeded() || server.header("Authorization") != String("Bearer ") + apiToken) fw.error = "unauthorized";
     else if (isRunning()) fw.error = "stop the motor first";
-    else if (!(fw.head = (uint8_t*)malloc(FW_PART_TABLE + 2))) fw.error = "out of memory";
-    else logf("Firmware update: receiving %s", u.filename.c_str());
+    else {
+      const esp_partition_t* slot = esp_ota_get_next_update_partition(nullptr);
+      if (!slot) fw.error = "this controller's flash has no second app slot: flash it by USB";
+      else if (!(fw.head = (uint8_t*)malloc(FW_PART_TABLE + 2))) fw.error = "out of memory";
+      else {
+        fw.slotSize = slot->size;
+        logf("Firmware update: receiving %s", u.filename.c_str());
+      }
+    }
   } else if (u.status == UPLOAD_FILE_WRITE) {
     fwFeed(u.buf, u.currentSize);
     // Keep talking to the drive during the upload, so its comms timeout doesn't trip it.

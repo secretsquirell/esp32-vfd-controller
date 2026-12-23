@@ -306,9 +306,9 @@ wire it where the drive would go (converter A+ to adapter A/D+, B− to B/D−, 
 the same command with the adapter's port.</p>
 <h3 id="updating-over-wifi-no-cable">Updating over WiFi (no cable)</h3>
 <p>Once the controller runs firmware with this feature (flash it by USB once), later updates can go over WiFi from the
-web page: <strong>Setup → Firmware update</strong>, choose the file, <strong>Install</strong>. Use <code>vfd-controller.bin</code> from a GitHub
-firmware release (<code>fw-N</code>; the controller writes only its app part), or <code>esp32-firmware/build/vfd_controller.ino.bin</code>
-after <code>make</code>. The motor must be stopped. The new firmware goes into the second program slot and is only switched
+web page: <strong>Setup → Firmware update</strong>, choose the file, <strong>Install</strong>. Use <code>vfd-controller-update.bin</code> from a GitHub
+firmware release (<code>fw-N</code>), or <code>esp32-firmware/build/vfd_controller.ino.bin</code> after <code>make</code>. (The full
+<code>vfd-controller.bin</code> works too, but it is 8 MB and slower to send; the controller writes only its app part.) The motor must be stopped. The new firmware goes into the second program slot and is only switched
 to if it arrives whole and checks out, so a failed or interrupted upload leaves the old firmware running. The token,
 WiFi, drive choice and settings are kept. The card shows the running firmware's build date, to confirm the update.
 The controller restarts afterwards, and the drive may show a communication fault (E-15) from the restart: press

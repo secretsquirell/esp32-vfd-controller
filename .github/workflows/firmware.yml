@@ -62,22 +62,26 @@ jobs:
               0x0 $B/vfd_controller.ino.bootloader.bin 0x8000 $B/vfd_controller.ino.partitions.bin \
               0xe000 "$BOOT_APP0" 0x10000 $B/vfd_controller.ino.bin
           fi
-          ls -l vfd-controller.bin $B/vfd_controller.ino.bin
+          # The app part alone, for updating a controller over WiFi (web page: Setup, Firmware update).
+          cp $B/vfd_controller.ino.bin vfd-controller-update.bin
+          ls -l vfd-controller.bin vfd-controller-update.bin
 
       - uses: actions/upload-artifact@v4
         with:
           name: vfd-controller-firmware
-          path: vfd-controller.bin
+          path: |
+            vfd-controller.bin
+            vfd-controller-update.bin
 
       - name: "Publish release (not marked latest, which stays the tablet app)"
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: fw-${{ github.run_number }}
         run: |
-          gh release create "$TAG" vfd-controller.bin \
+          gh release create "$TAG" vfd-controller.bin vfd-controller-update.bin \
             --target "$GITHUB_SHA" --latest=false \
             --title "Controller firmware (fw-${{ github.run_number }})" \
-            --notes "ESP32-S3 controller firmware from commit ${GITHUB_SHA::7}, with every drive file in drives/ built in. Flash vfd-controller.bin at address 0x0 (the browser installer does this), then join the VFD-Control hotspot (password vfd-setup) and open the app or http://192.168.50.1:8080/ to set the token and hotspot password. To update a controller over WiFi, upload the same file on the web page: Setup, Firmware update."
+            --notes "ESP32-S3 controller firmware from commit ${GITHUB_SHA::7}, with every drive file in drives/ built in. Flash vfd-controller.bin at address 0x0 (the browser installer does this), then join the VFD-Control hotspot (password vfd-setup) and open the app or http://192.168.50.1:8080/ to set the token and hotspot password. To update a controller over WiFi instead, upload vfd-controller-update.bin on its web page: Setup, Firmware update."
           gh release list --limit 100 --json tagName,createdAt \
             --jq '[.[] | select(.tagName | startswith("fw-"))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
           while read -r tag; do gh release delete "$tag" --yes --cleanup-tag || true; done
