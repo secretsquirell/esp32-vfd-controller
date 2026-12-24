@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
             .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
         connectivity.requestNetwork(request, wifiCallback)
-        setContent { MaterialTheme(colorScheme = darkColorScheme()) { App(vm) } }
+        setContent { MaterialTheme(colorScheme = VfdColors) { App(vm) } }
     }
 
     override fun onDestroy() {
@@ -164,9 +164,9 @@ fun App(vm: VfdViewModel) {
                     warnings.forEach { Text("• $it") }
                     if (warnings.isNotEmpty())
                         Text("Clear all hides these until they happen again. A drive fault still needs FAULT RESET.",
-                            fontSize = 12.sp, color = Color.Gray)
+                            fontSize = 12.sp, color = TextMuted)
                     HorizontalDivider()
-                    Text(SAFETY_NOTE, fontSize = 13.sp, color = Color.Gray)
+                    Text(SAFETY_NOTE, fontSize = 13.sp, color = TextMuted)
                 }
             },
             confirmButton = {
@@ -216,7 +216,7 @@ fun TopBar(page: String, onPage: (String) -> Unit, style: NavStyle, gearPages: L
                 Box(contentAlignment = Alignment.Center) {
                     Icon(AppIcons.Triangle,
                         contentDescription = if (warningCount == 0) "No warnings" else "$warningCount warnings",
-                        tint = if (warningCount > 0) AMBER_WARN else Color.Gray, modifier = Modifier.size(32.dp))
+                        tint = if (warningCount > 0) AMBER_WARN else TextMuted, modifier = Modifier.size(32.dp))
                     if (warningCount > 0)
                         Text(if (warningCount > 9) "9+" else "$warningCount", color = Color.Black,
                             fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 9.dp))
@@ -321,17 +321,17 @@ fun RunScreen(vm: VfdViewModel, ui: UiState) {
                     else st.optLong("motor_rpm", 0).toString()
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(value, fontSize = 40.sp, fontWeight = FontWeight.Bold)
-                    Text(if (spindle) "  rpm spindle" else "  rpm motor", fontSize = 18.sp, color = Color.Gray,
+                    Text(if (spindle) "  rpm spindle" else "  rpm motor", fontSize = 18.sp, color = TextMuted,
                         modifier = Modifier.padding(bottom = 6.dp))
                 }
                 Text(if (spindle) "Dial %.0f rpm at %.0f Hz%s — tap to change".format(rpm.spindleRpm, rpm.motorHz,
                         if (rpm.note.isNotEmpty()) " (${rpm.note})" else "")
-                    else "Tap to enter the speed dial reading for spindle rpm", fontSize = 12.sp, color = Color.Gray)
+                    else "Tap to enter the speed dial reading for spindle rpm", fontSize = 12.sp, color = TextMuted)
             }
         }
         val setpoint: @Composable () -> Unit = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text("Setpoint (0 – %.0f Hz)".format(FREQ_LIMIT_HZ), color = Color.Gray, fontSize = 13.sp)
+                Text("Setpoint (0 – %.0f Hz)".format(FREQ_LIMIT_HZ), color = TextMuted, fontSize = 13.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ArrowButton("▼▼", "−1 Hz", onStep = { nudge(-1.0) }, onDone = ::send)
                     ArrowButton("▼", "−0.1", onStep = { nudge(-0.1) }, onDone = ::send)
@@ -351,8 +351,8 @@ fun RunScreen(vm: VfdViewModel, ui: UiState) {
                         "$m rpm motor", fontSize = 15.sp)
                 }
                 Text("Tap an arrow to step, hold to keep changing; the speed is sent when you let go. " +
-                    "Tap the number to type a speed.", fontSize = 12.sp, color = Color.Gray)
-                ui.lastHz?.let { Text("Saved on the controller: %.1f Hz".format(it), fontSize = 12.sp, color = Color.Gray) }
+                    "Tap the number to type a speed.", fontSize = 12.sp, color = TextMuted)
+                ui.lastHz?.let { Text("Saved on the controller: %.1f Hz".format(it), fontSize = 12.sp, color = TextMuted) }
                 ownerText(ui.status)?.let { Text(it, fontSize = 13.sp, color = Color(0xFFFFB300)) }
             }
         }
@@ -424,11 +424,11 @@ fun SpindleSpeedDialog(vm: VfdViewModel, cur: RpmSettings, onDismiss: () -> Unit
                 Text("Enter the spindle speed the head gives with the motor at ${f(num(mh) ?: cur.motorHz)} Hz: the Varispeed " +
                     "dial reading (high or low range scale), or the speed chart's figure for the belt position. The spindle " +
                     "speed shown is that × output Hz ÷ ${f(num(mh) ?: cur.motorHz)}. Change it whenever you move the dial, " +
-                    "the belt or the range.", fontSize = 13.sp, color = Color.Gray)
+                    "the belt or the range.", fontSize = 13.sp, color = TextMuted)
                 OutlinedTextField(dial, { dial = it }, label = { Text("Spindle rpm at ${f(num(mh) ?: cur.motorHz)} Hz (empty = off)") },
                     singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 OutlinedTextField(note, { if (it.length <= 40) note = it }, label = { Text("Note, e.g. high range (optional)") }, singleLine = true)
-                Text("Motor nameplate", fontSize = 13.sp, color = Color.Gray)
+                Text("Motor nameplate", fontSize = 13.sp, color = TextMuted)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(mr, { mr = it }, label = { Text("rpm") }, singleLine = true, modifier = Modifier.weight(1f),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
@@ -485,7 +485,7 @@ fun FrequencyEntryDialog(current: Double, onDismiss: () -> Unit, onSet: (Double)
 @Composable
 fun Readout(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = Color.Gray, fontSize = 12.sp)
+        Text(label, color = TextMuted, fontSize = 12.sp)
         Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -526,7 +526,7 @@ fun ArrowButton(glyph: String, caption: String, onStep: () -> Unit, onDone: () -
             }, contentAlignment = Alignment.Center) {
             Text(glyph, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
-        Text(caption, fontSize = 11.sp, color = Color.Gray)
+        Text(caption, fontSize = 11.sp, color = TextMuted)
     }
 }
 
@@ -552,7 +552,7 @@ fun HoldButton(text: String, modifier: Modifier, onPress: () -> Unit, onRelease:
 fun MonitorScreen(ui: UiState) {
     val st = ui.status
     if (!ui.reachable) {
-        Text("No contact with the controller.", color = Color.Gray)
+        Text("No contact with the controller.", color = TextMuted)
         return
     }
     fun num(k: String): Double? = if (st.has(k) && !st.isNull(k)) st.optDouble(k).takeIf { !it.isNaN() } else null
@@ -567,7 +567,7 @@ fun MonitorScreen(ui: UiState) {
         Readout("Output frequency", num("output_frequency")?.let { "%.2f Hz".format(it) } ?: "—")
     }
     if (!running) Text("Output frequency is 0 while the motor is stopped. Press FORWARD or REVERSE on the Run page to run.",
-        fontSize = 12.sp, color = Color.Gray)
+        fontSize = 12.sp, color = TextMuted)
     Spacer(Modifier.height(12.dp))
 
     val rows = mutableListOf<Pair<String, String>>()
@@ -598,7 +598,7 @@ fun MonitorScreen(ui: UiState) {
 
     rows.forEach { (label, value) ->
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-            Text(label, Modifier.weight(1f), color = Color.Gray)
+            Text(label, Modifier.weight(1f), color = TextMuted)
             Text(value, fontWeight = FontWeight.Medium)
         }
         HorizontalDivider()
@@ -629,7 +629,7 @@ fun IoScreen(vm: VfdViewModel, ui: UiState) {
     Spacer(Modifier.height(16.dp))
     Text("Analog / pulse outputs", fontWeight = FontWeight.Bold)
     val aos = ui.drive?.analogOutputs.orEmpty()
-    if (aos.isEmpty()) Text("This drive has no analog outputs the controller can set.", fontSize = 12.sp, color = Color.Gray)
+    if (aos.isEmpty()) Text("This drive has no analog outputs the controller can set.", fontSize = 12.sp, color = TextMuted)
     aos.forEach { name ->
         var v by remember { mutableFloatStateOf(0f) }
         Text("$name: %.0f %%".format(v))
@@ -646,7 +646,7 @@ fun ParamScreen(vm: VfdViewModel, ui: UiState) {
     Text("Read or write any function code", fontWeight = FontWeight.Bold)
     Text("Codes like ${ui.drive?.paramExample ?: "P0.01"}. Values are raw integers, as the keypad stores them " +
             "(60.00 Hz = 6000, 3.0 s = 30). Drive settings (gear menu) covers the usual settings with names and units.",
-        fontSize = 12.sp, color = Color.Gray)
+        fontSize = 12.sp, color = TextMuted)
     OutlinedTextField(code, { code = it.uppercase() }, label = { Text("Code") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(value, { value = it }, label = { Text("Value") }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
@@ -658,7 +658,7 @@ fun ParamScreen(vm: VfdViewModel, ui: UiState) {
         Button(onClick = { value.toIntOrNull()?.let { vm.writeParam(code, it, persist) } }) { Text("Write") }
     }
     if (persistChoice) Text("Use RAM writes for values you change often; EEPROM has limited write cycles.",
-        fontSize = 12.sp, color = Color.Gray)
+        fontSize = 12.sp, color = TextMuted)
 }
 
 @Composable
@@ -673,11 +673,11 @@ fun SetupScreen(vm: VfdViewModel, ui: UiState) {
         "($DEFAULT_HOTSPOT_IP unless changed on the WiFi page). " +
         "When the controller joins your WiFi network instead (gear menu → WiFi), put the tablet on the same network and " +
         "use the address on the controller's display, or Find.",
-        fontSize = 12.sp, color = Color.Gray)
+        fontSize = 12.sp, color = TextMuted)
     OutlinedTextField(host, { host = it }, label = { Text("Controller address ($DEFAULT_HOTSPOT_IP on its hotspot)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     var findMsg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     FindControllerButton(vm) { findMsg = it }
-    findMsg?.let { Text(it.first, fontSize = 13.sp, color = if (it.second) Color(0xFFFF8A80) else Color.Gray) }
+    findMsg?.let { Text(it.first, fontSize = 13.sp, color = if (it.second) Color(0xFFFF8A80) else TextMuted) }
     OutlinedTextField(port, { port = it }, label = { Text("Port") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(token, { token = it }, label = { Text("API token") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     val check by vm.connectCheck.collectAsStateWithLifecycle()
@@ -687,7 +687,7 @@ fun SetupScreen(vm: VfdViewModel, ui: UiState) {
         if (check?.state == ConnectCheck.State.CHECKING) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
     }
     ConnectCheckText(vm)
-    Text("Drive: ${ui.drive?.name ?: ui.profile.ifEmpty { "unknown" }}", color = Color.Gray)
+    Text("Drive: ${ui.drive?.name ?: ui.profile.ifEmpty { "unknown" }}", color = TextMuted)
     if (ui.reachable && !ui.setupRequired) {
         Spacer(Modifier.height(24.dp))
         ChangeTokenSection(vm)
@@ -700,7 +700,7 @@ fun SetupScreen(vm: VfdViewModel, ui: UiState) {
 
     Spacer(Modifier.height(24.dp))
     Text("Display", fontWeight = FontWeight.Bold)
-    Text("How the Run and Monitor buttons in the top bar are shown.", fontSize = 12.sp, color = Color.Gray)
+    Text("How the Run and Monitor buttons in the top bar are shown.", fontSize = 12.sp, color = TextMuted)
     val style by vm.navStyle.collectAsStateWithLifecycle()
     NavStyle.values().forEach { opt ->
         Row(Modifier.fillMaxWidth().clickable { vm.setNavStyle(opt) }.padding(vertical = 2.dp),
@@ -742,7 +742,7 @@ fun HeartbeatTimeoutSection(vm: VfdViewModel, ui: UiState) {
     Text("The controller stops a running motor when this app goes quiet for this long (closed, tablet asleep, WiFi " +
         "lost). Default 2 s. Raise it a little if the motor stops by itself with \"Stopped by watchdog\" while the " +
         "tablet is fine, for example over weak WiFi. Longer means the motor keeps running longer after the tablet " +
-        "really is lost.", fontSize = 12.sp, color = Color.Gray)
+        "really is lost.", fontSize = 12.sp, color = TextMuted)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(text, { text = it }, label = { Text("Seconds (1 to 10)") }, singleLine = true,
             modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
@@ -763,7 +763,7 @@ fun ConnectCheckText(vm: VfdViewModel) {
         Text(it.text, fontSize = 14.sp, color = when (it.state) {
             ConnectCheck.State.OK -> Color(0xFF66BB6A)
             ConnectCheck.State.FAILED -> Color(0xFFFF8A80)
-            ConnectCheck.State.CHECKING -> Color.Gray
+            ConnectCheck.State.CHECKING -> TextMuted
         })
     }
 }

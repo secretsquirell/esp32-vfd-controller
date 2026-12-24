@@ -10,7 +10,8 @@ static const char WEB_UI_HTML[] PROGMEM = R"WEBUI(<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VFD Control</title>
 <style>
-:root{--bg:#121417;--card:#1d2126;--line:#2c323a;--text:#e8eaed;--dim:#9aa0a6;--fwd:#2e7d32;--rev:#1565c0;--stop:#c62828;--coast:#6a1b9a;--reset:#ef6c00;--warn:#f9a825}
+/* dark gray, bright text: easy to read on a tablet in the shop (the app uses the same colours) */
+:root{--bg:#2c2f34;--card:#373b41;--line:#50555d;--text:#ffffff;--dim:#d2d5da;--inset:#202327;--fwd:#2e7d32;--rev:#1565c0;--stop:#c62828;--coast:#6a1b9a;--reset:#ef6c00;--warn:#f9a825}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
 header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
@@ -19,7 +20,7 @@ header h1{font-size:18px;margin:0;flex:1}
 .dot.ok{background:#43a047}.dot.bad{background:var(--stop)}
 nav{display:flex;gap:4px;padding:8px 16px 0}
 nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);padding:10px;font-size:15px;cursor:pointer}
-nav button.on{color:var(--text);border-color:#4f8cff}
+nav button.on{color:var(--text);border-color:#8cc4ff}
 main{padding:16px 16px 72px;max-width:1100px;margin:0 auto}
 section{display:none}section.on{display:block}
 .grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
@@ -38,10 +39,10 @@ button.b{border:0;border-radius:10px;color:#fff;font-size:16px;font-weight:600;p
 button.b:active,button.b.held{filter:brightness(1.3)}
 button.b:disabled{opacity:.4}
 .fwd{background:var(--fwd)}.rev{background:var(--rev)}.stop{background:var(--stop);height:64px!important;font-size:20px!important}
-.coast{background:var(--coast)}.reset{background:var(--reset)}.jog{background:#37474f}.arrow{background:#37474f;flex:0 0 auto;min-width:44px}.go{background:#4f8cff}
+.coast{background:var(--coast)}.reset{background:var(--reset)}.jog{background:#546e7a}.arrow{background:#546e7a;flex:0 0 auto;min-width:44px}.go{background:#4f8cff}
 .target{display:flex;align-items:center;gap:8px;margin-top:10px}
-.target input{flex:1;min-width:0;width:0;font-size:28px;font-weight:700;text-align:center;background:#0d0f12;color:var(--text);border:1px solid var(--line);border-radius:10px;height:56px}
-input,select{font-size:16px;background:#0d0f12;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}
+.target input{flex:1;min-width:0;width:0;font-size:28px;font-weight:700;text-align:center;background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:10px;height:56px}
+input,select{font-size:16px;background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}
 label{display:block;color:var(--dim);font-size:14px;margin:10px 0 4px}
 #set input[type=password],#set input#wSsid{width:100%}
 #warnbar{display:none;position:fixed;bottom:0;left:0;right:0;background:#3a2f0b;color:var(--warn);padding:10px 16px;cursor:pointer;border-top:1px solid #5c4a12}
@@ -51,12 +52,12 @@ label{display:block;color:var(--dim);font-size:14px;margin:10px 0 4px}
 .msg{margin-top:8px;color:var(--dim);min-height:1.3em}
 .err{color:#ff8a80}
 .drow{display:grid;grid-template-columns:5.5em 1fr auto;gap:2px 12px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
-.drow:hover{background:#252a30}.drow .c{color:var(--dim);font-variant-numeric:tabular-nums}.drow .v{text-align:right;font-variant-numeric:tabular-nums}
+.drow:hover{background:#41464d}.drow .c{color:var(--dim);font-variant-numeric:tabular-nums}.drow .v{text-align:right;font-variant-numeric:tabular-nums}
 .drow .r{grid-column:2/4;font-size:12px;color:var(--dim)}.drow.diff .v{color:var(--warn)}.drow.lock{cursor:default}.drow.bad .v{color:#ff8a80}
 .dgroup{margin-top:18px}.dgroup h3{font-size:16px;margin:0 0 2px}.dgroup .gn{font-size:12px;color:var(--dim)}
 dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:440px;width:92vw}
 dialog::backdrop{background:#000a}dialog input,dialog select{width:100%}
-#logBox{user-select:text;-webkit-user-select:text;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#0d0f12;border:1px solid var(--line);border-radius:8px;padding:10px;height:62vh;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#logBox{user-select:text;-webkit-user-select:text;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:10px;height:62vh;overflow:auto;white-space:pre-wrap;word-break:break-word}
 #logBox .t{color:var(--dim)}#logBox .f{color:#ff8a80}#logBox .ok{color:#9ccc65}
 </style></head><body>
 <header><span id="conn" class="dot"></span><h1>VFD Control</h1><span id="hdr" class="state"></span></header>

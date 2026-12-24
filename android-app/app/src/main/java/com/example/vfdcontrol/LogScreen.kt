@@ -61,20 +61,20 @@ fun LogScreen(vm: VfdViewModel, modifier: Modifier = Modifier) {
             }
         }
         Text("The same lines as the controller's serial port. Watching the log does not keep the motor running.",
-            fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(vertical = 6.dp))
+            fontSize = 12.sp, color = TextMuted, modifier = Modifier.padding(vertical = 6.dp))
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f)
-                .background(Color(0xFF0D0F12), RoundedCornerShape(8.dp)).padding(10.dp),
+                .background(InsetBackground, RoundedCornerShape(8.dp)).padding(10.dp),
         ) {
             items(lines, key = { it.n }) { l ->
                 val color = when {
                     Regex("FAILED|lost|stopping|ERROR").containsMatchIn(l.s) -> Color(0xFFFF8A80)
                     l.s.contains(" -> OK") -> Color(0xFF9CCC65)
-                    else -> Color(0xFFE0E0E0)
+                    else -> Color.White
                 }
                 Row {
-                    Text("[${l.t}s] ", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = Color.Gray)
+                    Text("[${l.t}s] ", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = TextMuted)
                     Text(l.s, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = color)
                 }
             }

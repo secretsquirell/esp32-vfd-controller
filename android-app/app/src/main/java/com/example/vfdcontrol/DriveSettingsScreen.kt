@@ -37,7 +37,7 @@ fun DriveSettingsScreen(vm: VfdViewModel, ui: UiState) {
             ui.driveError != null -> "Couldn't load the drive description from the controller (${ui.driveError}). " +
                 "Controllers built before drive files were added don't have it: update the controller firmware."
             else -> "Loading the drive description…"
-        }, color = Color.Gray)
+        }, color = TextMuted)
         return
     }
 
@@ -54,7 +54,7 @@ fun DriveSettingsScreen(vm: VfdViewModel, ui: UiState) {
     Text(drive.name, fontWeight = FontWeight.Bold)
     Text("The settings are read from the drive when this page opens. Tap a setting to change it. Amber marks a " +
         "value that differs from the recommended one in the drive file. The drive must be stopped to change settings.",
-        fontSize = 13.sp, color = Color.Gray)
+        fontSize = 13.sp, color = TextMuted)
     Spacer(Modifier.height(8.dp))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Button(onClick = { vm.readAllParams(codes) }, enabled = ui.reachable && !ps.reading) {
@@ -63,7 +63,7 @@ fun DriveSettingsScreen(vm: VfdViewModel, ui: UiState) {
         if (ps.reading) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         else if (ps.lastRead > 0)
             Text("Read at ${DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(ps.lastRead))}",
-                fontSize = 12.sp, color = Color.Gray)
+                fontSize = 12.sp, color = TextMuted)
     }
     if (!ui.reachable && !ps.reading)
         Text("No contact with the controller, so settings can't be read or changed.", color = AMBER, fontSize = 13.sp)
@@ -76,7 +76,7 @@ fun DriveSettingsScreen(vm: VfdViewModel, ui: UiState) {
     drive.groups.forEach { group ->
         Spacer(Modifier.height(20.dp))
         Text(group.title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        if (group.note.isNotEmpty()) Text(group.note, fontSize = 12.sp, color = Color.Gray)
+        if (group.note.isNotEmpty()) Text(group.note, fontSize = 12.sp, color = TextMuted)
         HorizontalDivider(Modifier.padding(top = 6.dp))
         group.params.forEach { def ->
             ParamRow(def, ps, drive.recommendedFor(def, ps.values)) { editing = def }
@@ -85,7 +85,7 @@ fun DriveSettingsScreen(vm: VfdViewModel, ui: UiState) {
     }
     if (drive.footer.isNotEmpty()) {
         Spacer(Modifier.height(20.dp))
-        Text(drive.footer, fontSize = 12.sp, color = Color.Gray)
+        Text(drive.footer, fontSize = 12.sp, color = TextMuted)
     }
 
     editing?.let { def ->
@@ -114,7 +114,7 @@ private fun ParamRow(def: ParamDef, ps: ParamState, rec: Int?, onClick: () -> Un
         Column(Modifier.weight(1f)) {
             Text("${def.name}${if (def.locked) "  (locked)" else ""}", fontSize = 15.sp)
             Text(def.code + (rec?.let { "  ·  recommended ${def.format(it)}" } ?: ""),
-                fontSize = 12.sp, color = Color.Gray)
+                fontSize = 12.sp, color = TextMuted)
         }
         val err = ps.errors[def.code]
         when {
@@ -122,7 +122,7 @@ private fun ParamRow(def: ParamDef, ps: ParamState, rec: Int?, onClick: () -> Un
             raw != null -> Text(def.format(raw), fontWeight = FontWeight.Bold,
                 color = if (differs) AMBER else if (rec != null) GOOD else Color.Unspecified)
             err != null -> Text("error", color = AMBER, fontSize = 13.sp)
-            else -> Text("—", color = Color.Gray)
+            else -> Text("—", color = TextMuted)
         }
     }
 }
@@ -142,8 +142,8 @@ private fun EditParamDialog(def: ParamDef, ps: ParamState, rec: Int?, canWrite: 
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Now: " + (current?.let(def::format) ?: (ps.errors[def.code] ?: "not read")), fontSize = 14.sp)
-                if (rec != null) Text("Recommended: ${def.format(rec)}", fontSize = 14.sp, color = Color.Gray)
-                if (def.note.isNotEmpty()) Text(def.note, fontSize = 13.sp, color = Color.Gray)
+                if (rec != null) Text("Recommended: ${def.format(rec)}", fontSize = 14.sp, color = TextMuted)
+                if (def.note.isNotEmpty()) Text(def.note, fontSize = 13.sp, color = TextMuted)
                 ps.errors[def.code]?.let { Text("Last read: $it", fontSize = 12.sp, color = AMBER) }
                 if (def.locked) {
                     Text("Read-only here.", color = AMBER)

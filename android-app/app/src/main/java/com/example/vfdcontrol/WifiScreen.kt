@@ -125,7 +125,7 @@ fun WifiScreen(vm: VfdViewModel, ui: UiState) {
     Text("Controller WiFi", fontWeight = FontWeight.Bold)
     val w = info
     if (w == null) {
-        Text(if (ui.reachable) "Reading…" else "Not connected to the controller.", color = Color.Gray)
+        Text(if (ui.reachable) "Reading…" else "Not connected to the controller.", color = TextMuted)
     } else {
         val rows = mutableListOf(
             "Saved mode" to when (w.optString("mode")) {
@@ -140,7 +140,7 @@ fun WifiScreen(vm: VfdViewModel, ui: UiState) {
         if (w.optBoolean("fallback")) rows += "Note" to "Couldn't join ${w.optString("ssid")}, so the hotspot is on"
         rows.forEach { (k, v) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                Text(k, color = Color.Gray, modifier = Modifier.weight(1f))
+                Text(k, color = TextMuted, modifier = Modifier.weight(1f))
                 Text(v)
             }
         }
@@ -155,7 +155,7 @@ fun WifiScreen(vm: VfdViewModel, ui: UiState) {
                 }
         } else if (w.optString("mode") != "hotspot") {
             Text("Not joined to ${w.optString("ssid")} yet (this page updates every few seconds).",
-                color = Color.Gray, fontSize = 14.sp)
+                color = TextMuted, fontSize = 14.sp)
         }
     }
 
@@ -200,7 +200,7 @@ fun WifiScreen(vm: VfdViewModel, ui: UiState) {
                 Text(n.optString("ssid"), modifier = Modifier.weight(1f),
                     fontWeight = if (n.optString("ssid") == ssid) FontWeight.Bold else FontWeight.Normal)
                 Text("${n.optInt("rssi_dbm")} dBm" + if (n.optBoolean("secure", true)) "" else "  open",
-                    color = Color.Gray, fontSize = 13.sp)
+                    color = TextMuted, fontSize = 13.sp)
             }
         }
         OutlinedTextField(password, { password = it }, singleLine = true,
@@ -219,20 +219,20 @@ fun WifiScreen(vm: VfdViewModel, ui: UiState) {
         else confirm = true
     }) { Text("Save and restart WiFi") }
 
-    msg?.let { Text(it, color = if (msgBad) Color(0xFFFF8A80) else Color.Gray) }
+    msg?.let { Text(it, color = if (msgBad) Color(0xFFFF8A80) else TextMuted) }
 
     // After a change: point the app at the controller's new address.
     if (savedMode != null) {
         Spacer(Modifier.height(8.dp))
         if (savedMode != "client") {
-            Text("On the VFD-Control hotspot, use:", fontSize = 13.sp, color = Color.Gray)
+            Text("On the VFD-Control hotspot, use:", fontSize = 13.sp, color = TextMuted)
             OutlinedButton(onClick = {
                 vm.saveSettings(settings.copy(host = apIp))
                 say("App now uses $apIp")
             }) { Text("Use $apIp") }
         }
         if (savedMode != "hotspot") {
-            Text("On $ssid (wait for the controller to restart):", fontSize = 13.sp, color = Color.Gray)
+            Text("On $ssid (wait for the controller to restart):", fontSize = 13.sp, color = TextMuted)
             FindControllerButton(vm) { say(it.first, it.second) }
         }
         ConnectCheckText(vm)
@@ -244,7 +244,7 @@ fun WifiScreen(vm: VfdViewModel, ui: UiState) {
         "Changing WiFi restarts the controller's WiFi and drops every connection, so it is refused while the motor runs. " +
         "In client mode, if the controller can't join the network within 20 s it starts its hotspot as well, so you can fix the " +
         "settings from there. Holding the board's BOOT button for 5 s, then letting go, also switches it back to the hotspot.",
-        fontSize = 12.sp, color = Color.Gray)
+        fontSize = 12.sp, color = TextMuted)
 
     if (confirm) {
         val where = when (mode) {

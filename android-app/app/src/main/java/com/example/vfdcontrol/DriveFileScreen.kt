@@ -46,7 +46,7 @@ fun FirstRunScreen(vm: VfdViewModel) {
     Text("Set up this controller", fontWeight = FontWeight.Bold, fontSize = 18.sp)
     Text("This controller is new and has no API token yet. Choose one: the app and the web page send it with every " +
         "command, so only devices that know it can run the drive. Write it down; the web page and any other tablet need it.",
-        fontSize = 13.sp, color = Color.Gray)
+        fontSize = 13.sp, color = TextMuted)
     Spacer(Modifier.height(8.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(token, { token = it.trim() }, singleLine = true, label = { Text("API token (8-64 characters, no spaces)") },
@@ -54,7 +54,7 @@ fun FirstRunScreen(vm: VfdViewModel) {
         TextButton(onClick = { token = newToken() }) { Text("New") }
     }
     Text("Every new controller starts with the same hotspot password, so set your own (8-63 characters). " +
-        "Leave it empty to keep the current one.", fontSize = 13.sp, color = Color.Gray)
+        "Leave it empty to keep the current one.", fontSize = 13.sp, color = TextMuted)
     OutlinedTextField(pass, { pass = it }, singleLine = true, label = { Text("New hotspot password") },
         modifier = Modifier.fillMaxWidth())
     Spacer(Modifier.height(8.dp))
@@ -76,7 +76,7 @@ fun FirstRunScreen(vm: VfdViewModel) {
     msg?.let { Text(it.first, color = if (it.second) BAD_RED else OK_GREEN, fontSize = 14.sp) }
     Spacer(Modifier.height(16.dp))
     Text("Forgotten a token later? Hold the controller's BOOT button for 15 s: the token is cleared and the hotspot " +
-        "password goes back to the starting one, then this page appears again.", fontSize = 12.sp, color = Color.Gray)
+        "password goes back to the starting one, then this page appears again.", fontSize = 12.sp, color = TextMuted)
 }
 
 /** Which drive the controller runs: the built-in drive files, and uploaded ones. */
@@ -134,18 +134,18 @@ fun DriveFileScreen(vm: VfdViewModel, ui: UiState) {
     Text("The drive file tells the controller how to talk to your VFD: its Modbus registers, commands, faults and " +
         "settings. Every built-in file is in the controller's firmware; others can be uploaded (see docs/ADDING_A_DRIVE.md " +
         "in the project: Claude can write one from your drive's manual). Changing the drive restarts the controller.",
-        fontSize = 13.sp, color = Color.Gray)
+        fontSize = 13.sp, color = TextMuted)
     Spacer(Modifier.height(8.dp))
     val j = info
     if (j == null) {
-        Text(if (ui.reachable) "Loading…" else "No contact with the controller.", color = Color.Gray)
+        Text(if (ui.reachable) "Loading…" else "No contact with the controller.", color = TextMuted)
         return
     }
     val err = j.optString("error")
     Text("Running: " + if (err.isNotEmpty()) "none ($err)" else j.optString("active_name"),
         color = if (err.isNotEmpty()) BAD_RED else Color.Unspecified)
     Text("Modbus address ${j.optInt("address")}" + if (j.optInt("address_setting") == 0) " (from the drive file)" else " (set here)",
-        fontSize = 13.sp, color = Color.Gray)
+        fontSize = 13.sp, color = TextMuted)
     Spacer(Modifier.height(8.dp))
 
     val list = j.optJSONArray("drives")
@@ -158,7 +158,7 @@ fun DriveFileScreen(vm: VfdViewModel, ui: UiState) {
             Column(Modifier.weight(1f)) {
                 Text(d.optString("name"))
                 Text(id + (if (uploaded) " · uploaded" else " · built in") + (if (id == j.optString("selected")) " · chosen" else ""),
-                    fontSize = 12.sp, color = Color.Gray)
+                    fontSize = 12.sp, color = TextMuted)
             }
             if (uploaded && id != j.optString("selected"))
                 TextButton(onClick = { confirmDelete = id }) { Text("Delete") }
@@ -180,7 +180,7 @@ fun DriveFileScreen(vm: VfdViewModel, ui: UiState) {
     Spacer(Modifier.height(12.dp))
     Text("Before switching, set the drive's own comms settings (address, baud rate, data format, and command and " +
         "frequency source = serial port) on its keypad to match the drive file. Switching is refused while the motor runs.",
-        fontSize = 12.sp, color = Color.Gray)
+        fontSize = 12.sp, color = TextMuted)
 
     if (confirmSelect) AlertDialog(
         onDismissRequest = { confirmSelect = false },
@@ -226,7 +226,7 @@ fun ChangeTokenSection(vm: VfdViewModel) {
     var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     Text("Change the controller's token", fontWeight = FontWeight.Bold)
     Text("Sets a new token on the controller and in this app. Other devices (the web page) then need the new one.",
-        fontSize = 12.sp, color = Color.Gray)
+        fontSize = 12.sp, color = TextMuted)
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(t, { t = it.trim() }, singleLine = true, label = { Text("New token") }, modifier = Modifier.weight(1f))
         TextButton(onClick = { t = newToken() }) { Text("New") }
