@@ -244,7 +244,7 @@ fun WifiScreen(vm: VfdViewModel, ui: UiState) {
         "Changing WiFi restarts the controller's WiFi and drops every connection, so it is refused while the motor runs. " +
         "In client mode, if the controller can't join the network within 20 s it starts its hotspot as well, so you can fix the " +
         "settings from there. Holding the board's BOOT button for 5 s, then letting go, also switches it back to the hotspot.",
-        fontSize = 12.sp, color = TextMuted)
+        fontSize = 14.sp, color = TextMuted)
 
     if (confirm) {
         val where = when (mode) {

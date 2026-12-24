@@ -61,7 +61,7 @@ fun LogScreen(vm: VfdViewModel, modifier: Modifier = Modifier) {
             }
         }
         Text("The same lines as the controller's serial port. Watching the log does not keep the motor running.",
-            fontSize = 12.sp, color = TextMuted, modifier = Modifier.padding(vertical = 6.dp))
+            fontSize = 14.sp, color = TextMuted, modifier = Modifier.padding(vertical = 6.dp))
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f)
@@ -74,8 +74,8 @@ fun LogScreen(vm: VfdViewModel, modifier: Modifier = Modifier) {
                     else -> Color.White
                 }
                 Row {
-                    Text("[${l.t}s] ", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = TextMuted)
-                    Text(l.s, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = color)
+                    Text("[${l.t}s] ", fontFamily = FontFamily.Monospace, fontSize = 14.sp, color = TextMuted)
+                    Text(l.s, fontFamily = FontFamily.Monospace, fontSize = 14.sp, color = color)
                 }
             }
         }

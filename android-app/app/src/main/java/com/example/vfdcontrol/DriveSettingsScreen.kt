@@ -63,7 +63,7 @@ fun DriveSettingsScreen(vm: VfdViewModel, ui: UiState) {
         if (ps.reading) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         else if (ps.lastRead > 0)
             Text("Read at ${DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(ps.lastRead))}",
-                fontSize = 12.sp, color = TextMuted)
+                fontSize = 14.sp, color = TextMuted)
     }
     if (!ui.reachable && !ps.reading)
         Text("No contact with the controller, so settings can't be read or changed.", color = AMBER, fontSize = 13.sp)
@@ -76,7 +76,7 @@ fun DriveSettingsScreen(vm: VfdViewModel, ui: UiState) {
     drive.groups.forEach { group ->
         Spacer(Modifier.height(20.dp))
         Text(group.title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        if (group.note.isNotEmpty()) Text(group.note, fontSize = 12.sp, color = TextMuted)
+        if (group.note.isNotEmpty()) Text(group.note, fontSize = 14.sp, color = TextMuted)
         HorizontalDivider(Modifier.padding(top = 6.dp))
         group.params.forEach { def ->
             ParamRow(def, ps, drive.recommendedFor(def, ps.values)) { editing = def }
@@ -85,7 +85,7 @@ fun DriveSettingsScreen(vm: VfdViewModel, ui: UiState) {
     }
     if (drive.footer.isNotEmpty()) {
         Spacer(Modifier.height(20.dp))
-        Text(drive.footer, fontSize = 12.sp, color = TextMuted)
+        Text(drive.footer, fontSize = 14.sp, color = TextMuted)
     }
 
     editing?.let { def ->
@@ -114,7 +114,7 @@ private fun ParamRow(def: ParamDef, ps: ParamState, rec: Int?, onClick: () -> Un
         Column(Modifier.weight(1f)) {
             Text("${def.name}${if (def.locked) "  (locked)" else ""}", fontSize = 15.sp)
             Text(def.code + (rec?.let { "  ·  recommended ${def.format(it)}" } ?: ""),
-                fontSize = 12.sp, color = TextMuted)
+                fontSize = 14.sp, color = TextMuted)
         }
         val err = ps.errors[def.code]
         when {
@@ -144,7 +144,7 @@ private fun EditParamDialog(def: ParamDef, ps: ParamState, rec: Int?, canWrite: 
                 Text("Now: " + (current?.let(def::format) ?: (ps.errors[def.code] ?: "not read")), fontSize = 14.sp)
                 if (rec != null) Text("Recommended: ${def.format(rec)}", fontSize = 14.sp, color = TextMuted)
                 if (def.note.isNotEmpty()) Text(def.note, fontSize = 13.sp, color = TextMuted)
-                ps.errors[def.code]?.let { Text("Last read: $it", fontSize = 12.sp, color = AMBER) }
+                ps.errors[def.code]?.let { Text("Last read: $it", fontSize = 14.sp, color = AMBER) }
                 if (def.locked) {
                     Text("Read-only here.", color = AMBER)
                 } else if (def.options != null) {

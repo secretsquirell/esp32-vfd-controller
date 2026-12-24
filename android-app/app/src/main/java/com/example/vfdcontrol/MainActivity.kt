@@ -164,7 +164,7 @@ fun App(vm: VfdViewModel) {
                     warnings.forEach { Text("• $it") }
                     if (warnings.isNotEmpty())
                         Text("Clear all hides these until they happen again. A drive fault still needs FAULT RESET.",
-                            fontSize = 12.sp, color = TextMuted)
+                            fontSize = 14.sp, color = TextMuted)
                     HorizontalDivider()
                     Text(SAFETY_NOTE, fontSize = 13.sp, color = TextMuted)
                 }
@@ -219,7 +219,7 @@ fun TopBar(page: String, onPage: (String) -> Unit, style: NavStyle, gearPages: L
                         tint = if (warningCount > 0) AMBER_WARN else TextMuted, modifier = Modifier.size(32.dp))
                     if (warningCount > 0)
                         Text(if (warningCount > 9) "9+" else "$warningCount", color = Color.Black,
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 9.dp))
+                            fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 9.dp))
                 }
             }
             Box {
@@ -256,7 +256,7 @@ fun NavButton(label: String, icon: ImageVector, selected: Boolean, style: NavSty
             NavStyle.TEXT -> Text(label, color = fg, fontSize = 17.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
             NavStyle.BOTH -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(26.dp))
-                Text(label, color = fg, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+                Text(label, color = fg, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
             }
         }
     }
@@ -326,7 +326,7 @@ fun RunScreen(vm: VfdViewModel, ui: UiState) {
                 }
                 Text(if (spindle) "Dial %.0f rpm at %.0f Hz%s — tap to change".format(rpm.spindleRpm, rpm.motorHz,
                         if (rpm.note.isNotEmpty()) " (${rpm.note})" else "")
-                    else "Tap to enter the speed dial reading for spindle rpm", fontSize = 12.sp, color = TextMuted)
+                    else "Tap to enter the speed dial reading for spindle rpm", fontSize = 14.sp, color = TextMuted)
             }
         }
         val setpoint: @Composable () -> Unit = {
@@ -351,8 +351,8 @@ fun RunScreen(vm: VfdViewModel, ui: UiState) {
                         "$m rpm motor", fontSize = 15.sp)
                 }
                 Text("Tap an arrow to step, hold to keep changing; the speed is sent when you let go. " +
-                    "Tap the number to type a speed.", fontSize = 12.sp, color = TextMuted)
-                ui.lastHz?.let { Text("Saved on the controller: %.1f Hz".format(it), fontSize = 12.sp, color = TextMuted) }
+                    "Tap the number to type a speed.", fontSize = 14.sp, color = TextMuted)
+                ui.lastHz?.let { Text("Saved on the controller: %.1f Hz".format(it), fontSize = 14.sp, color = TextMuted) }
                 ownerText(ui.status)?.let { Text(it, fontSize = 13.sp, color = Color(0xFFFFB300)) }
             }
         }
@@ -485,7 +485,7 @@ fun FrequencyEntryDialog(current: Double, onDismiss: () -> Unit, onSet: (Double)
 @Composable
 fun Readout(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = TextMuted, fontSize = 12.sp)
+        Text(label, color = TextMuted, fontSize = 14.sp)
         Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -493,9 +493,10 @@ fun Readout(label: String, value: String) {
 @Composable
 fun RunButton(text: String, color: Color, modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp = 48.dp, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = modifier.height(height),
-        colors = ButtonDefaults.buttonColors(containerColor = color), shape = RoundedCornerShape(10.dp),
-        contentPadding = PaddingValues(horizontal = 8.dp)) {
-        Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        // White labels on every coloured button: the theme's onPrimary is a dark blue that disappears on them.
+        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.White),
+        shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
+        Text(text, fontWeight = FontWeight.Bold, fontSize = 16.sp)
     }
 }
 
@@ -526,7 +527,7 @@ fun ArrowButton(glyph: String, caption: String, onStep: () -> Unit, onDone: () -
             }, contentAlignment = Alignment.Center) {
             Text(glyph, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
-        Text(caption, fontSize = 11.sp, color = TextMuted)
+        Text(caption, fontSize = 13.sp, color = TextMuted)
     }
 }
 
@@ -567,7 +568,7 @@ fun MonitorScreen(ui: UiState) {
         Readout("Output frequency", num("output_frequency")?.let { "%.2f Hz".format(it) } ?: "—")
     }
     if (!running) Text("Output frequency is 0 while the motor is stopped. Press FORWARD or REVERSE on the Run page to run.",
-        fontSize = 12.sp, color = TextMuted)
+        fontSize = 14.sp, color = TextMuted)
     Spacer(Modifier.height(12.dp))
 
     val rows = mutableListOf<Pair<String, String>>()
@@ -614,7 +615,7 @@ fun IoScreen(vm: VfdViewModel, ui: UiState) {
         di.keys().asSequence().toList().take(6).forEach { k ->
             val on = di.optBoolean(k)
             Box(Modifier.weight(1f).background(if (on) Color(0xFF2E7D32) else Color(0xFF424242), RoundedCornerShape(6.dp)).padding(6.dp),
-                contentAlignment = Alignment.Center) { Text(k, fontSize = 12.sp) }
+                contentAlignment = Alignment.Center) { Text(k, fontSize = 14.sp) }
         }
     }
     Spacer(Modifier.height(16.dp))
@@ -629,7 +630,7 @@ fun IoScreen(vm: VfdViewModel, ui: UiState) {
     Spacer(Modifier.height(16.dp))
     Text("Analog / pulse outputs", fontWeight = FontWeight.Bold)
     val aos = ui.drive?.analogOutputs.orEmpty()
-    if (aos.isEmpty()) Text("This drive has no analog outputs the controller can set.", fontSize = 12.sp, color = TextMuted)
+    if (aos.isEmpty()) Text("This drive has no analog outputs the controller can set.", fontSize = 14.sp, color = TextMuted)
     aos.forEach { name ->
         var v by remember { mutableFloatStateOf(0f) }
         Text("$name: %.0f %%".format(v))
@@ -646,7 +647,7 @@ fun ParamScreen(vm: VfdViewModel, ui: UiState) {
     Text("Read or write any function code", fontWeight = FontWeight.Bold)
     Text("Codes like ${ui.drive?.paramExample ?: "P0.01"}. Values are raw integers, as the keypad stores them " +
             "(60.00 Hz = 6000, 3.0 s = 30). Drive settings (gear menu) covers the usual settings with names and units.",
-        fontSize = 12.sp, color = TextMuted)
+        fontSize = 14.sp, color = TextMuted)
     OutlinedTextField(code, { code = it.uppercase() }, label = { Text("Code") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(value, { value = it }, label = { Text("Value") }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
@@ -658,7 +659,7 @@ fun ParamScreen(vm: VfdViewModel, ui: UiState) {
         Button(onClick = { value.toIntOrNull()?.let { vm.writeParam(code, it, persist) } }) { Text("Write") }
     }
     if (persistChoice) Text("Use RAM writes for values you change often; EEPROM has limited write cycles.",
-        fontSize = 12.sp, color = TextMuted)
+        fontSize = 14.sp, color = TextMuted)
 }
 
 @Composable
@@ -673,7 +674,7 @@ fun SetupScreen(vm: VfdViewModel, ui: UiState) {
         "($DEFAULT_HOTSPOT_IP unless changed on the WiFi page). " +
         "When the controller joins your WiFi network instead (gear menu → WiFi), put the tablet on the same network and " +
         "use the address on the controller's display, or Find.",
-        fontSize = 12.sp, color = TextMuted)
+        fontSize = 14.sp, color = TextMuted)
     OutlinedTextField(host, { host = it }, label = { Text("Controller address ($DEFAULT_HOTSPOT_IP on its hotspot)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     var findMsg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     FindControllerButton(vm) { findMsg = it }
@@ -700,7 +701,7 @@ fun SetupScreen(vm: VfdViewModel, ui: UiState) {
 
     Spacer(Modifier.height(24.dp))
     Text("Display", fontWeight = FontWeight.Bold)
-    Text("How the Run and Monitor buttons in the top bar are shown.", fontSize = 12.sp, color = TextMuted)
+    Text("How the Run and Monitor buttons in the top bar are shown.", fontSize = 14.sp, color = TextMuted)
     val style by vm.navStyle.collectAsStateWithLifecycle()
     NavStyle.values().forEach { opt ->
         Row(Modifier.fillMaxWidth().clickable { vm.setNavStyle(opt) }.padding(vertical = 2.dp),
@@ -742,7 +743,7 @@ fun HeartbeatTimeoutSection(vm: VfdViewModel, ui: UiState) {
     Text("The controller stops a running motor when this app goes quiet for this long (closed, tablet asleep, WiFi " +
         "lost). Default 2 s. Raise it a little if the motor stops by itself with \"Stopped by watchdog\" while the " +
         "tablet is fine, for example over weak WiFi. Longer means the motor keeps running longer after the tablet " +
-        "really is lost.", fontSize = 12.sp, color = TextMuted)
+        "really is lost.", fontSize = 14.sp, color = TextMuted)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(text, { text = it }, label = { Text("Seconds (1 to 10)") }, singleLine = true,
             modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))

@@ -76,7 +76,7 @@ fun FirstRunScreen(vm: VfdViewModel) {
     msg?.let { Text(it.first, color = if (it.second) BAD_RED else OK_GREEN, fontSize = 14.sp) }
     Spacer(Modifier.height(16.dp))
     Text("Forgotten a token later? Hold the controller's BOOT button for 15 s: the token is cleared and the hotspot " +
-        "password goes back to the starting one, then this page appears again.", fontSize = 12.sp, color = TextMuted)
+        "password goes back to the starting one, then this page appears again.", fontSize = 14.sp, color = TextMuted)
 }
 
 /** Which drive the controller runs: the built-in drive files, and uploaded ones. */
@@ -158,7 +158,7 @@ fun DriveFileScreen(vm: VfdViewModel, ui: UiState) {
             Column(Modifier.weight(1f)) {
                 Text(d.optString("name"))
                 Text(id + (if (uploaded) " · uploaded" else " · built in") + (if (id == j.optString("selected")) " · chosen" else ""),
-                    fontSize = 12.sp, color = TextMuted)
+                    fontSize = 14.sp, color = TextMuted)
             }
             if (uploaded && id != j.optString("selected"))
                 TextButton(onClick = { confirmDelete = id }) { Text("Delete") }
@@ -180,7 +180,7 @@ fun DriveFileScreen(vm: VfdViewModel, ui: UiState) {
     Spacer(Modifier.height(12.dp))
     Text("Before switching, set the drive's own comms settings (address, baud rate, data format, and command and " +
         "frequency source = serial port) on its keypad to match the drive file. Switching is refused while the motor runs.",
-        fontSize = 12.sp, color = TextMuted)
+        fontSize = 14.sp, color = TextMuted)
 
     if (confirmSelect) AlertDialog(
         onDismissRequest = { confirmSelect = false },
@@ -226,7 +226,7 @@ fun ChangeTokenSection(vm: VfdViewModel) {
     var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     Text("Change the controller's token", fontWeight = FontWeight.Bold)
     Text("Sets a new token on the controller and in this app. Other devices (the web page) then need the new one.",
-        fontSize = 12.sp, color = TextMuted)
+        fontSize = 14.sp, color = TextMuted)
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(t, { t = it.trim() }, singleLine = true, label = { Text("New token") }, modifier = Modifier.weight(1f))
         TextButton(onClick = { t = newToken() }) { Text("New") }
