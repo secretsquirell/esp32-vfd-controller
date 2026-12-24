@@ -3,11 +3,16 @@ name: Build Android APK
 on:
   push:
     branches: [main]
-    paths: ["android-app/**", ".github/workflows/android-apk.yml"]
+    paths: ["android-app/**", "tools/release.py", ".github/workflows/android-apk.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# One at a time, so each build sees the previous one's version tag.
+concurrency:
+  group: android-app
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -17,6 +22,17 @@ jobs:
         working-directory: android-app
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the tags and commits since the last release, for the version and notes
+
+      # Numbered like the firmware (0.6, 0.7 ...; android-app/VERSION for a major release), tagged app-vX.Y.
+      - name: Version and release notes
+        working-directory: .
+        run: |
+          V=$(python3 tools/release.py --app version)
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+          python3 tools/release.py --app notes "$V" > app-notes.md
+          echo "Version $V"; cat app-notes.md
 
       - uses: actions/setup-java@v4
         with:
@@ -41,31 +57,15 @@ jobs:
           name: VFD-Control-apk
           path: VFD-Control.apk
 
-      # Each build is its own release (tag build-N) marked "Latest", so it always shows on the
-      # Releases page and https://github.com/<owner>/<repo>/releases/latest opens the newest one.
-      # Re-using one tag for every build made the release disappear from the Releases list
-      # (and from the GitHub mobile app).
+      # Each version is its own release (tag app-vX.Y) marked "Latest", so
+      # https://github.com/<owner>/<repo>/releases/latest opens the newest app.
       - name: Publish release
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: build-${{ github.run_number }}
         run: |
-          gh release create "$TAG" VFD-Control.apk \
+          gh release create "app-v$APP_VERSION" VFD-Control.apk \
             --target "$GITHUB_SHA" \
             --latest \
-            --title "VFD Control app (build ${{ github.run_number }})" \
-            --notes "Tablet app built from commit ${GITHUB_SHA::7}. Open this page on the tablet and tap VFD-Control.apk to install or update. The newest build is always at https://github.com/${{ github.repository }}/releases/latest"
-
-      - name: Remove old releases (keep the newest 5)
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # The old single "latest" release from earlier versions of this workflow
-          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release list --limit 100 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("build-"))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
-          while read -r tag; do
-            gh release delete "$tag" --yes --cleanup-tag || true
-          done
+            --title "VFD Control app $APP_VERSION" \
+            --notes-file app-notes.md

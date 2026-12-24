@@ -11,10 +11,11 @@ android {
         applicationId = "com.example.vfdcontrol"
         minSdk = 26
         targetSdk = 35
-        // CI sets BUILD_NUMBER so each GitHub build installs as an update
+        // CI sets BUILD_NUMBER (rises with every build, so each one installs as an update) and
+        // APP_VERSION (the release number, e.g. 0.6, from tools/release.py --app).
         val build = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
         versionCode = build
-        versionName = "1.0.$build"
+        versionName = System.getenv("APP_VERSION") ?: "dev"
     }
     // Fixed debug key (not a secret) so every build, local or CI, is signed the
     // same way and installs over the previous one without uninstalling.

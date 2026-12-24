@@ -240,7 +240,11 @@ git commit -am "Version 1.0" && git push
 ```
 
 The release GitHub builds from that push is 1.0, and the ones after it 1.1, 1.2 … `make version` shows the
-number the next release will get, and `make notes` its release notes so far. Builds of your own show the next
+number the next release will get, and `make notes` its release notes so far.
+
+The tablet app is numbered the same way, separately (releases tagged `app-v0.6` …; its notes list only the
+commits that changed the app): `make app-version`, `make app-notes`, and `make app-major`, which writes
+`android-app/VERSION`. Builds of your own show the next
 number with `-dev`, for example `0.6-dev (abc1234)`.
 
 ### Command-line build and upload (instead of steps 1–5)
@@ -393,7 +397,8 @@ GitHub builds the app automatically whenever anything in `android-app/` changes
 (workflow: `.github/workflows/android-apk.yml`; you can also run it by hand from the **Actions** tab → *Build Android APK* → *Run workflow*).
 
 1. On the tablet, open `https://github.com/secretsquirell/esp32-vfd-controller/releases/latest` in Chrome.
-   Each build is its own release ("VFD Control app (build N)"); this link always opens the newest. The last 5 are kept.
+   Each version is its own release ("VFD Control app 0.6", tag `app-v0.6`), with notes listing what changed;
+   this link always opens the newest. The app's Settings page shows its version and the controller's firmware version.
 2. Tap **VFD-Control.apk**, then open the download. Allow Chrome to install apps when Android asks.
 3. To update later, repeat: each build is signed with the same key (`android-app/app/ci-debug.keystore`, a debug key, not a secret), so it installs over the old version and keeps your settings.
 

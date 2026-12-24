@@ -8,6 +8,10 @@ Versions are MAJOR.MINOR (0.4, 0.5 ... 0.12, 1.0). Each firmware release is tagg
     major release, set it to the new major with minor 0 (`make major` does this), commit and push:
     the next release is then 1.0, and the ones after it 1.1, 1.2 ...
 
+The tablet app is numbered the same way on its own: add --app to any command. Its releases are
+tagged app-vMAJOR.MINOR, its starting/major version is in android-app/VERSION, and its notes list only
+the commits that changed the app.
+
 Commands:
   release.py version          the next release's version (what the next GitHub build will be)
   release.py current          the newest released version, or nothing if there is none
@@ -23,7 +27,12 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TAG_RE = re.compile(r"^v(\d+)\.(\d+)$")
+APP = "--app" in sys.argv
+if APP:
+    sys.argv.remove("--app")
+PREFIX = "app-v" if APP else "v"                                   # tag prefix
+VERSION_FILE = os.path.join(ROOT, "android-app", "VERSION") if APP else os.path.join(ROOT, "VERSION")
+TAG_RE = re.compile(r"^%s(\d+)\.(\d+)$" % re.escape(PREFIX))
 
 
 def git(*args):
@@ -33,7 +42,7 @@ def git(*args):
 def released():
     """Every vX.Y tag, as (major, minor), oldest first."""
     out = []
-    for t in git("tag", "-l", "v*").split():
+    for t in git("tag", "-l", PREFIX + "*").split():
         m = TAG_RE.match(t)
         if m:
             out.append((int(m.group(1)), int(m.group(2))))
@@ -43,7 +52,7 @@ def released():
 def floor():
     """The lowest version the next release may have, from VERSION."""
     try:
-        text = open(os.path.join(ROOT, "VERSION")).read().strip()
+        text = open(VERSION_FILE).read().strip()
     except FileNotFoundError:
         return (0, 1)
     m = re.match(r"^(\d+)\.(\d+)$", text)
@@ -66,7 +75,7 @@ def next_version():
 def previous_tag():
     """The newest vX.Y tag in HEAD's history, or None before the first release."""
     try:
-        return git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "HEAD").strip() or None
+        return git("describe", "--tags", "--abbrev=0", "--match", PREFIX + "[0-9]*", "HEAD").strip() or None
     except subprocess.CalledProcessError:
         return None
 
@@ -117,13 +126,15 @@ SKIP = re.compile(r"^(Merge |Refresh embedded drive files)")
 
 def commits(base):
     rng = ["%s..HEAD" % base] if base else ["HEAD"]
+    paths = ["--", "android-app/"] if APP else []    # the app's notes: only commits that changed it
     out = []
-    for line in git("log", "--reverse", "--no-merges", "--format=%H\x1f%s", *rng).splitlines():
+    for line in git("log", "--reverse", "--no-merges", "--format=%H\x1f%s", *rng, *paths).splitlines():
         sha, subject = line.split("\x1f", 1)
         if SKIP.match(subject):
             continue
         files = [f for f in git("show", "--name-only", "--format=", sha).splitlines() if f]
-        section = next((name for name, rule in SECTIONS if any(rule(f) for f in files)), "Documentation")
+        section = "Tablet app" if APP else next((name for name, rule in SECTIONS if any(rule(f) for f in files)),
+                                                "Documentation")
         out.append((section, subject, sha))
     return out
 
@@ -134,13 +145,13 @@ def notes(version):
     if base is None:
         lines += ["First numbered release.", ""]
 
-    added, updated, removed = drive_changes(base)
+    added, updated, removed = ([], [], []) if APP else drive_changes(base)
     for title, items in (("New drives", added), ("Updated drives", updated), ("Removed drives", removed)):
         if items:
             lines.append("### " + title)
             lines += ["- **%s** (`%s`)" % (name, path) for name, path in items]
             lines.append("")
-    if base is None:
+    if base is None and not APP:
         names = sorted(drive_name("HEAD", p) for p in git("ls-files", "drives/*.json").split())
         lines += ["### Built-in drives"] + ["- " + n for n in names] + [""]
 
@@ -153,6 +164,17 @@ def notes(version):
     if not by_section and not (added or updated or removed):
         lines += ["No changes since %s apart from the build." % base, ""]
 
+    if APP:
+        lines += [
+            "### Installing",
+            "Open this page on the tablet, tap **VFD-Control.apk** and open the download. It installs over the"
+            " previous version and keeps your settings. The newest version is always at"
+            " https://github.com/%s/releases/latest" % os.environ.get("GITHUB_REPOSITORY", "OWNER/REPO"),
+        ]
+        repo = os.environ.get("GITHUB_REPOSITORY")
+        if base and repo:
+            lines += ["", "All changes: https://github.com/%s/compare/%s...%s%s" % (repo, base, PREFIX, version)]
+        return "\n".join(lines) + "\n"
     lines += [
         "### Installing",
         "- **New controller, or over USB:** flash `vfd-controller.bin` at address 0x0 (the browser installer"
@@ -178,9 +200,10 @@ def main():
         sys.stdout.write(notes(sys.argv[2] if len(sys.argv) > 2 else next_version()))
     elif cmd == "major":
         top = max([floor()[0]] + [ma for ma, _ in released()])
-        with open(os.path.join(ROOT, "VERSION"), "w") as f:
+        with open(VERSION_FILE, "w") as f:
             f.write("%d.0\n" % (top + 1))
-        print("VERSION is now %d.0: commit and push it, and the next firmware release is %d.0." % (top + 1, top + 1))
+        print("%s is now %d.0: commit and push it, and the next %s release is %d.0."
+              % (os.path.relpath(VERSION_FILE, ROOT), top + 1, "app" if APP else "firmware", top + 1))
     else:
         sys.exit(__doc__)
 

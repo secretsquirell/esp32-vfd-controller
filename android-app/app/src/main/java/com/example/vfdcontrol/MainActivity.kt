@@ -716,6 +716,23 @@ fun SetupScreen(vm: VfdViewModel, ui: UiState) {
         }
     }
 
+    Spacer(Modifier.height(24.dp))
+    Text("Versions", fontWeight = FontWeight.Bold)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val appVersion = remember {
+        runCatching {
+            val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+            val code = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
+            "${info.versionName} (build $code)"
+        }.getOrDefault("unknown")
+    }
+    Text("App: $appVersion")
+    Text("Controller firmware: " + when {
+        !ui.reachable -> "not connected"
+        ui.firmwareVersion.isNotEmpty() -> ui.firmwareVersion
+        else -> "older than 0.4"
+    })
+
     if (ui.initActions.isNotEmpty()) {
         Spacer(Modifier.height(24.dp))
         Text("Drive maintenance", fontWeight = FontWeight.Bold)

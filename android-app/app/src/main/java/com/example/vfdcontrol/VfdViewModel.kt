@@ -27,6 +27,7 @@ data class UiState(
     val reachable: Boolean = false,
     val status: JSONObject = JSONObject(),
     val profile: String = "",
+    val firmwareVersion: String = "",   // the controller's, from /api/meta (empty on older firmware)
     val doBits: List<String> = emptyList(),
     val initActions: List<String> = emptyList(),
     /** The drive the controller was built for (its drive file), or null until loaded / on old firmware. */
@@ -197,7 +198,8 @@ class VfdViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { api.meta() }.onSuccess { m ->
             val bits = m.getJSONArray("do_bits").let { a -> List(a.length()) { a.getString(it) } }
             val inits = m.getJSONArray("init_actions").let { a -> List(a.length()) { a.getString(it) } }
-            _ui.value = _ui.value.copy(profile = m.optString("profile"), doBits = bits, initActions = inits)
+            _ui.value = _ui.value.copy(profile = m.optString("profile"), doBits = bits, initActions = inits,
+                firmwareVersion = m.optString("firmware_version"))
         }
         // Only fetch the drive file again when the controller reports a different drive.
         if (_ui.value.drive?.id == _ui.value.profile && _ui.value.profile.isNotEmpty()) return

@@ -329,7 +329,10 @@ added, changed or removed is listed by its drive name under <em>New drives</em>,
 git commit -am &quot;Version 1.0&quot; &amp;&amp; git push
 </code></pre>
 <p>The release GitHub builds from that push is 1.0, and the ones after it 1.1, 1.2 … <code>make version</code> shows the
-number the next release will get, and <code>make notes</code> its release notes so far. Builds of your own show the next
+number the next release will get, and <code>make notes</code> its release notes so far.</p>
+<p>The tablet app is numbered the same way, separately (releases tagged <code>app-v0.6</code> …; its notes list only the
+commits that changed the app): <code>make app-version</code>, <code>make app-notes</code>, and <code>make app-major</code>, which writes
+<code>android-app/VERSION</code>. Builds of your own show the next
 number with <code>-dev</code>, for example <code>0.6-dev (abc1234)</code>.</p>
 <h3 id="command-line-build-and-upload-instead-of-steps-15">Command-line build and upload (instead of steps 1–5)</h3>
 <p>With <code>make</code>, from the top of the repo or from <code>esp32-firmware/</code>:</p>
@@ -573,7 +576,8 @@ then <code>make flash</code>), and for the untested drive files, every command a
 (workflow: <code>.github/workflows/android-apk.yml</code>; you can also run it by hand from the <strong>Actions</strong> tab → <em>Build Android APK</em> → <em>Run workflow</em>).</p>
 <ol>
 <li>On the tablet, open <code>https://github.com/secretsquirell/esp32-vfd-controller/releases/latest</code> in Chrome.
-   Each build is its own release ("VFD Control app (build N)"); this link always opens the newest. The last 5 are kept.</li>
+   Each version is its own release ("VFD Control app 0.6", tag <code>app-v0.6</code>), with notes listing what changed;
+   this link always opens the newest. The app's Settings page shows its version and the controller's firmware version.</li>
 <li>Tap <strong>VFD-Control.apk</strong>, then open the download. Allow Chrome to install apps when Android asks.</li>
 <li>To update later, repeat: each build is signed with the same key (<code>android-app/app/ci-debug.keystore</code>, a debug key, not a secret), so it installs over the old version and keeps your settings.</li>
 </ol>
