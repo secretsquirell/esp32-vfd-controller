@@ -321,29 +321,29 @@ fun RunScreen(vm: VfdViewModel, ui: UiState) {
                     else st.optLong("motor_rpm", 0).toString()
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(value, fontSize = 40.sp, fontWeight = FontWeight.Bold)
-                    Text(if (spindle) "  rpm spindle" else "  rpm motor", fontSize = 18.sp, color = TextMuted,
+                    Text(if (spindle) "  rpm spindle" else "  rpm motor", fontSize = 22.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(bottom = 6.dp))
                 }
                 Text(if (spindle) "Dial %.0f rpm at %.0f Hz%s — tap to change".format(rpm.spindleRpm, rpm.motorHz,
                         if (rpm.note.isNotEmpty()) " (${rpm.note})" else "")
-                    else "Tap to enter the speed dial reading for spindle rpm", fontSize = 14.sp, color = TextMuted)
+                    else "Tap to enter the speed dial reading for spindle rpm", fontSize = 15.sp)
             }
         }
         val setpoint: @Composable () -> Unit = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text("Setpoint (0 – %.0f Hz)".format(FREQ_LIMIT_HZ), color = TextMuted, fontSize = 13.sp)
+                Text("Setpoint (0 – %.0f Hz)".format(FREQ_LIMIT_HZ), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ArrowButton("▼▼", "−1 Hz", onStep = { nudge(-1.0) }, onDone = ::send)
+                    ArrowButton("▼▼", "−1", onStep = { nudge(-1.0) }, onDone = ::send)
                     ArrowButton("▼", "−0.1", onStep = { nudge(-0.1) }, onDone = ::send)
                     Text("%.1f Hz".format(target), fontSize = 32.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.widthIn(min = 150.dp)
+                        modifier = Modifier.widthIn(min = 130.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .clickable { entering = true }
-                            .border(1.dp, Color(0xFF455A64), RoundedCornerShape(10.dp))
+                            .border(2.dp, Color(0xFFB0BEC5), RoundedCornerShape(10.dp))
                             .padding(vertical = 6.dp),
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     ArrowButton("▲", "+0.1", onStep = { nudge(0.1) }, onDone = ::send)
-                    ArrowButton("▲▲", "+1 Hz", onStep = { nudge(1.0) }, onDone = ::send)
+                    ArrowButton("▲▲", "+1", onStep = { nudge(1.0) }, onDone = ::send)
                 }
                 if (target > 0) {
                     val m = Math.round(target * rpm.motorRpm / rpm.motorHz)
@@ -351,8 +351,8 @@ fun RunScreen(vm: VfdViewModel, ui: UiState) {
                         "$m rpm motor", fontSize = 15.sp)
                 }
                 Text("Tap an arrow to step, hold to keep changing; the speed is sent when you let go. " +
-                    "Tap the number to type a speed.", fontSize = 14.sp, color = TextMuted)
-                ui.lastHz?.let { Text("Saved on the controller: %.1f Hz".format(it), fontSize = 14.sp, color = TextMuted) }
+                    "Tap the number to type a speed.", fontSize = 15.sp)
+                ui.lastHz?.let { Text("Saved on the controller: %.1f Hz".format(it), fontSize = 15.sp) }
                 ownerText(ui.status)?.let { Text(it, fontSize = 13.sp, color = Color(0xFFFFB300)) }
             }
         }
@@ -485,8 +485,8 @@ fun FrequencyEntryDialog(current: Double, onDismiss: () -> Unit, onSet: (Double)
 @Composable
 fun Readout(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = TextMuted, fontSize = 14.sp)
-        Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(label, fontSize = 16.sp)
+        Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -507,9 +507,12 @@ fun ArrowButton(glyph: String, caption: String, onStep: () -> Unit, onDone: () -
     var down by remember { mutableStateOf(false) }
     val step by rememberUpdatedState(onStep)
     val done by rememberUpdatedState(onDone)
+    // The step is written large inside the button (light slate with a white edge), so it can be read
+    // from an angle; the arrow is above it.
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(56.dp)
-            .background(if (down) Color(0xFF00897B) else Color(0xFF455A64), RoundedCornerShape(10.dp))
+        Box(Modifier.size(width = 66.dp, height = 64.dp)
+            .background(if (down) Color(0xFF00897B) else Color(0xFF607D8B), RoundedCornerShape(10.dp))
+            .border(2.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     down = true
@@ -525,9 +528,11 @@ fun ArrowButton(glyph: String, caption: String, onStep: () -> Unit, onDone: () -
                     done()
                 })
             }, contentAlignment = Alignment.Center) {
-            Text(glyph, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(glyph, fontSize = 14.sp, color = Color.White, lineHeight = 14.sp)
+                Text(caption, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 22.sp)
+            }
         }
-        Text(caption, fontSize = 13.sp, color = TextMuted)
     }
 }
 
